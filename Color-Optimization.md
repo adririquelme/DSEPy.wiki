@@ -11,7 +11,7 @@ The colour optimisation dialog can be accessed from the main interface in two wa
 1. **Main Menu**: Navigate to `Tools` $\rightarrow$ `Normal Colour Optimisation` (or `Herramientas` $\rightarrow$ `Optimización de color`).
 2. **Control Panel**: In the **1. Principal poles** tab, under the **Codificar 3DPC por color** section, click the **Colour Wheel** button.
 
-<img width="1162" height="792" alt="dse-main-interface" src="https://github.com/user-attachments/assets/53fe6cf2-13d3-434a-a891-01f9586de62b" />
+![dse-main-interface](https://github.com/user-attachments/assets/53fe6cf2-13d3-434a-a891-01f9586de62b)
 DSE Main Interface - Accessing Colour Optimisation
 
 ---
