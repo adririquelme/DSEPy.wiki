@@ -21,7 +21,7 @@ The optimisation dialog allows configuring the Genetic Algorithm (GA) parameters
 
 <img width="777" height="742" alt="dse-optimisation-dialog" src="https://github.com/user-attachments/assets/077d20f9-b65a-4dbc-9b09-459ca374d9b0" />
 
-![Normal Colour Optimisation Dialog Window](dse-optimisation-dialog.png)
+![Normal Colour Optimisation Dialog Window]
 
 ### Optimisation Parameters
 
