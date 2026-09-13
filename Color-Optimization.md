@@ -70,7 +70,7 @@ $$\beta_{eq} = 91^\circ - \frac{1}{\overline{OF} + \frac{1}{91^\circ}}$$
    * Set **Degrees of freedom** to `3`.
    * Select **Objective function** as `rational_vertical_asymptote`.
    * Set **Subsample (%)** to `25%` (or lower for massive datasets).
-3. **Execute Optimisation**: Click the **Run/Compute** icon ($\text{\rlap{$\rightarrow$}\raisebox{2pt}{$\rightarrow$}}$ at the bottom-left).
+3. **Execute Optimisation**: Click the **Run/Compute** button (axes icon at the bottom-left corner).
 4. **Apply Transformation**:
    * Inspect the calculated rotation angles ($\theta_1, \theta_2, \theta_3$) and final objective value under **Optimisation result**.
    * Click **Apply angles** to re-colour the point cloud and stereonet.
