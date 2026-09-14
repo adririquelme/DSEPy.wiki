@@ -1,24 +1,30 @@
 # Normal Vector Colour Optimisation
 
-The **Normal Vector Colour Optimisation** tool in DSE allows users to resolve visual colour discontinuities on subvertical planar structures (dip $\beta \approx 90^\circ$). By applying a temporary 3D rigid rotation to the normal vectors prior to mapping them into a cylindrical colour space (e.g., HSV or CIELCH), this module eliminates boundary artefacts in stereographic projections and 3D point cloud visualisations without altering the geographical reference of the structural data.
+The **Normal Vector Colour Optimisation** tool in DSE allows users to resolve visual colour discontinuities on subvertical planar structures (dip $\beta \approx 90^\circ$). By applying a temporary 3D rigid rotation matrix $R$ to the normal vectors prior to mapping them into a cylindrical colour space (e.g., HSV, CIELCH, or CIELCHMod), this module eliminates boundary artefacts in stereographic projections and 3D point cloud visualisations without altering the geographic reference of the original structural data.
 
 ---
 
-## 1. Accessing the Tool
+## 1. Accessing the Tool vs. Quick Export
 
-The colour optimisation dialog can be accessed from the main interface in two ways:
+It is important to distinguish between calculating the rotation matrix and applying/exporting the colour coding:
 
-1. **Main Menu**: Navigate to `Tools` $\rightarrow$ `Normal Colour Optimisation` (or `Herramientas` $\rightarrow$ `Optimización de color`).
-2. **Control Panel**: In the **1. Principal poles** tab, under the **Codificar 3DPC por color** section, click the **Colour Wheel** button.
+1. **Optimisation Module (`Tools` $\rightarrow$ `Normal Colour Optimisation`)**:
+   * Opens the dedicated optimisation window.
+   * Computes the optimal rigid rotation matrix $R$ via Genetic Algorithm.
+   * Allows manual rotation angle adjustments, interactive plot generation (rotated colored poles and density stereograms), colour map previewing, and point cloud export to CloudCompare.
+
+2. **Quick Export Button (Main GUI - Step 1)**:
+   * Located in the **1. Principal poles** tab, under **Codificar 3DPC por color** (Colour Wheel button).
+   * **Purpose**: Performs a direct export/re-colouring of the point cloud into CloudCompare using the current colour space and rotation matrix (if previously calculated). It **does not** compute an optimized rotation matrix or open the configuration dialog.
 
 ![dse-main-interface](https://github.com/user-attachments/assets/53fe6cf2-13d3-434a-a891-01f9586de62b)
-*DSE Main Interface - Accessing Colour Optimisation*
+*DSE Main Interface - Accessing Optimisation vs. Quick Export*
 
 ---
 
 ## 2. Interface and Parameter Reference
 
-The optimisation dialog is divided into configuration parameters, a real-time colour map preview, a manual/calculated results panel, and a dedicated bottom action toolbar.
+The optimisation dialog is structured into parameter setup controls, a real-time colour map preview, a manual/calculated results panel, and an action toolbar.
 
 ![dse-optimisation-dialog](https://github.com/user-attachments/assets/077d20f9-b65a-4dbc-9b09-459ca374d9b0)
 *Normal Colour Optimisation Dialog Window*
@@ -27,33 +33,40 @@ The optimisation dialog is divided into configuration parameters, a real-time co
 
 | Parameter | Description | Recommended Value |
 | :--- | :--- | :--- |
-| **Degrees of freedom** | Number of Euler angles $(\theta_1, \theta_2, \theta_3)$ used for the 3D rigid rotation matrix $R$. Select **3** for complete spatial rotation. | `3` |
+| **Degrees of freedom** | Number of Euler angles $(\theta_1, \theta_2, \theta_3)$ used for the 3D rigid rotation matrix $R$. Select **3** for full spatial rotation. | `3` |
 | **Objective function** | Mathematical criterion used by the Genetic Algorithm to penalize poles located near the stereonet boundary ($\beta = 90^\circ$). | `rational_vertical_asymptote` |
-| **Subsample (%)** | Percentage of normal vectors sampled from the point cloud to evaluate the objective function. Lower values speed up calculation significantly. | `10` – `25` |
+| **Subsample (%)** | Percentage of normal vectors sampled from the point cloud to evaluate the objective function. Lower values speed up calculation. | `10` – `25` |
 | **Maximum generations** | Convergence limit for the Genetic Algorithm. | `50` – `80` |
 | **Population multiplier** | Multiplier defining total GA population size per generation relative to the problem dimension. | `12` |
 | **Random seed** | Integer seed for pseudorandom number generation. Leave blank for stochastic runs or specify an integer for reproducible results. | *Blank* |
 | **Colour space** | Target color space for vector projection (`HSV`, `CIELCH`, or `CIELCHMod`). | `HSV` / `CIELCHMod` |
-| **Value / lightness (0-100)** | Constant intensity or lightness value assigned to generated colors. | `80` |
+| **Value / lightness (0-100)** | Radial saturation limit percentage ($P$) for `CIELCHMod` or global intensity for `HSV`. | `80` |
 
-> **Note on CIELCHMod:** `CIELCHMod` (Modified CIELCH) is a modified variant of the CIELCH cylindrical colour space tailored for DSE. It adjusts lightness and chroma scaling to enhance perceptual uniformity and visual contrast across varying dip and dip directions, reducing colour compression near low-dip angles.
+### Available Colour Spaces
 
-### Colour Space Preview & Optimisation Results
+![color-maps-comparison](color-maps-comparison.png)
+*Comparison of available cylindrical colour spaces projected onto stereographic space*
 
-* **Colour Space Figure (Top Right):** Displays a live stereographic preview of the selected colour map (e.g., HSV wheel or CIELCH map). This allows the user to visually inspect how orientations translate into specific RGB colours before applying the transformation.
-* **Optimisation Result Panel (Bottom Right):** Displays the calculated Euler rotation angles (**Rotation angle 1**, **Rotation angle 2**, **Rotation angle 3**) in degrees ($^\circ$) and the resulting **Objective value**.
-  * **Manual Editing:** These numerical input fields are fully editable. Users can manually type or tweak rotation angles and press **Apply angles** to evaluate custom rotation matrices without re-running the Genetic Algorithm.
+* **HSV:** Simple cylindrical projection mapping dip direction $\alpha$ to Hue $H$ and dip angle $\beta$ to Saturation $S$.
+* **CIELCH:** Perceptually uniform colour space mapping dip direction to Hue angle $h^\circ$ and dip angle to Chroma $C^*$.
+* **CIELCHMod (Modified CIELCH):** A modified CIELCH formulation tailored for structural geology. It introduces a radial saturation threshold $r_{sat} = P / 100$ based on the **Value / lightness** parameter:
+  * For normalized dip radii $r \le r_{sat}$, Chroma increases linearly from $0$ to maximum chroma $C_{max}$.
+  * For $r > r_{sat}$, Chroma saturates at $C_{max}$.
+  * **Advantage:** Concentrates full chromatic variation within a target dip range, maximizing visual discrimination on gentle-to-moderate dips while avoiding gamut clipping at high dip angles.
 
-### Action Toolbar (Bottom Buttons)
+### Optimisation Results & Manual Angle Editing
 
-The toolbar at the bottom left provides four primary operational controls:
+* **Calculated Angles Panel:** Displays the Euler rotation angles $(\theta_1, \theta_2, \theta_3)$ in degrees ($^\circ$) and the resulting **Objective value**.
+* **Manual Editing:** Users can directly type or edit custom rotation angles into the input fields and click **Apply angles** to evaluate specific rotations without running the Genetic Algorithm.
 
-| Button Icon | Action | Description |
+### Action Toolbar (Bottom Controls)
+
+| Icon / Button | Action | Description |
 | :---: | :--- | :--- |
-| **1. Compute / Optimize** | **Run Optimisation** | Executes the Genetic Algorithm to find the optimal Euler rotation angles based on the selected objective function and parameters. |
-| **2. Rotated Colored Poles** | **Plot Rotated Poles** | Displays a stereonet of the rotated normal vector poles rendered with their corresponding mapped colours. *(Note: These rotated stereograms omit geographical coordinate values on the axes because they represent relative geometric distributions rather than absolute geographical directions).* |
-| **3. Rotated Density** | **Plot Rotated Density** | Displays a stereonet with contour lines showing the density distribution of the rotated poles. *(Like the colored poles stereogram, no geographical orientation labels are shown).* |
-| **4. Export / Apply** | **Export Coloured Cloud to CC** | Applies the generated colour mapping to the 3D point cloud and exports/updates the coloured point cloud directly into CloudCompare. |
+| **1. Compute** | **Run Optimisation** | Executes the Genetic Algorithm to search for optimal Euler rotation angles. |
+| **2. Rotated Colored Poles** | **Plot Rotated Poles** | Displays a stereonet of rotated poles rendered with their mapped colours. *(Note: Axes labels are omitted because rotated stereograms represent relative geometry rather than absolute geographic orientations).* |
+| **3. Rotated Density** | **Plot Rotated Density** | Displays density contours of the rotated poles on a stereonet without geographic coordinate labels. |
+| **4. Export** | **Export Coloured Cloud to CC** | Applies the current colour mapping and exports/updates the coloured point cloud in CloudCompare. |
 
 ---
 
@@ -84,21 +97,19 @@ $$\beta_{eq} = 91^\circ - \frac{1}{\overline{OF} + \frac{1}{91^\circ}}$$
 
 ## 4. Workflow Step-by-Step
 
-1. **Launch the Tool**: Open `Normal Colour Optimisation` via `Tools` $\rightarrow$ `Normal Colour Optimisation` or click the Colour Wheel icon in the main panel.
+1. **Open the Optimiser**: Navigate to `Tools` $\rightarrow$ `Normal Colour Optimisation`.
 2. **Configure Parameters**:
    * Set **Degrees of freedom** to `3`.
-   * Select **Objective function** (e.g., `rational_vertical_asymptote`).
+   * Choose an **Objective function** (`rational_vertical_asymptote`).
    * Select the target **Colour space** (`HSV`, `CIELCH`, or `CIELCHMod`).
-   * Adjust **Subsample (%)** to `25%` (or lower for massive point clouds).
-3. **Execute Optimisation**: Click the **Run/Compute** button (axes icon at the bottom-left).
-4. **Inspect & Adjust**:
-   * Review the live **Colour space** preview wheel.
-   * Inspect the calculated **Rotation angles (1, 2, 3)** and **Objective value** in the results panel.
-   * *(Optional)* Manually edit any rotation angle in the input fields and click **Apply angles**.
-5. **Visualize Rotated Stereograms**:
-   * Click **Rotated Colored Poles** to view the rotated pole distribution with mapped colours.
-   * Click **Rotated Density** to view the density contours of the rotated poles.
-6. **Export to CloudCompare**: Click the **Export** button (fourth toolbar icon) to apply the optimized colour mapping to the 3D point cloud in CloudCompare.
+   * Adjust **Subsample (%)** (`10%` to `25%`).
+3. **Run Optimization or Set Manual Angles**:
+   * Click **Compute** (first toolbar button) to find optimal rotation angles via Genetic Algorithm.
+   * *Alternatively:* Manually type known rotation angles into the numerical input fields.
+4. **Inspect Results**:
+   * Review the real-time **Colour space** preview map.
+   * Click **Rotated Colored Poles** or **Rotated Density** to inspect the rotated stereograms.
+5. **Export to CloudCompare**: Click the **Export** button (fourth toolbar icon) to transfer the coloured point cloud directly to CloudCompare.
 
 ---
 
