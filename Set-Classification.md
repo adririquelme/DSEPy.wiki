@@ -39,7 +39,7 @@ $$\text{SF}_i = \begin{cases}
 K & \text{if assigned to Set } J_K 
 \end{cases}$$
 
-This integration allows real-time visual assessment of family boundaries on the 3D outcrop surface within CloudCompare.
+This integration allows real-time visual assessment of family boundaries both in stereographic space and on the 3D outcrop surface.
 
 ---
 
@@ -59,15 +59,35 @@ Classification is executed within the **2. DS classification** tab.
    * Click **Classify Point Cloud**. DSEpy computes the angular distances for all points and transfers the resulting scalar field directly to CloudCompare.
 3. **Inspect Set Distribution Summary:**
    * Review the classification summary table in DSEpy showing the percentage and total count of points assigned to each discontinuity set ($J_1, J_2, \dots, J_K$) as well as unclassified points ($0$).
-4. **Visual Validation in CloudCompare:**
-   * Switch to CloudCompare's 3D window and select the active scalar field `DS_family`.
+
+---
+
+## 3. Visual Validation & Diagnostic Stereonets
+
+### 3.1 Poles by Family Stereonet
+In addition to 3D cloud rendering, DSEpy provides a dedicated **Poles by Family** stereogram plot. This visual diagnostic tool renders all point cloud poles color-coded according to their assigned discontinuity set family:
+
+<img src="https://github.com/user-attachments/assets/REPLACE_WITH_YOUR_IMAGE_HASH" alt="Figure_4_polesbyfamily" width="100%" />
+*Stereogram plot showing point cloud poles color-coded by assigned discontinuity family ($J_1, J_2, J_3$) with unclassified points in grey and mean principal poles marked in yellow.*
+
+#### Diagnostic Advantages:
+* **Cluster Dispersion Verification:** Allows immediate evaluation of orientation spread for each joint set (e.g., $J_1$ in blue, $J_2$ in orange, $J_3$ in green).
+* **Unclassified Point Inspection:** Unclassified points ($k^* = 0$, grey points) are clearly visible outside the set boundaries or scattered randomly across the grid.
+* **Overlapping Boundary Identification:** Helps detect if the angular threshold ($\theta_{\text{threshold}}$) is too large, causing adjacent joint family clusters to touch or overlap.
+* **Principal Pole Alignment:** Mean principal poles are highlighted as yellow labelled markers ($J_1, J_2, J_3$) at the centroid of each assigned cluster.
+
+---
+
+### 3.2 3D Point Cloud Validation in CloudCompare
+
+Switch to CloudCompare's 3D window and select the active scalar field `DS_family` to verify family assignments directly on the rock mass geometry.
 
 <img src="https://github.com/user-attachments/assets/1b2ec124-70dd-4d40-8366-a07bee5849ab" alt="fig2_cc_classified_cloud" width="100%" />
 *3D Point Cloud in CloudCompare color-coded by the newly generated Discontinuity Set scalar field.*
 
 ---
 
-## 3. Filtering Unclassified Points in CloudCompare
+## 4. Filtering Unclassified Points in CloudCompare
 
 Unclassified points (value `0`) represent non-systematic jointing, blast damage, or curved rock surfaces. To isolate classified joint families for downstream analysis or visual presentation:
 
@@ -83,9 +103,9 @@ Unclassified points (value `0`) represent non-systematic jointing, blast damage,
 
 ---
 
-## 4. Iterative Classification Refinement
+## 5. Iterative Classification Refinement
 
-If visual inspection in CloudCompare reveals misassigned joint planes or poorly defined set boundaries:
+If visual inspection in the **Poles by Family** stereonet or CloudCompare reveals misassigned joint planes or poorly defined set boundaries:
 
 1. **Return to DSEpy:** Adjust the angular threshold ($\theta_{\text{threshold}}$) or switch back to tab **1. Principal poles** to refine, add, or delete principal pole orientations.
 2. **Re-run Classification:** Click **Classify Point Cloud** again.
@@ -93,13 +113,14 @@ If visual inspection in CloudCompare reveals misassigned joint planes or poorly 
 
 ---
 
-## 5. Interface Parameter Reference
+## 6. Interface Parameter Reference
 
 | Parameter | Recommended Value | Description |
 | :--- | :--- | :--- |
-| **Angular Threshold ($\theta_{\text{threshold}}$)** | `15.0°` – `30.0°` | Maximum angular tolerance between a point normal and the mean set pole vector. |
+| **Angular Threshold ($\theta_{\text{threshold}}$)** | `15.0°` – `30.0°` | Maximum angular tolerance between a point normal vector and the mean set pole vector. |
 | **Scalar Field Name** | `DS_family` | Name assigned to the newly created scalar field attached to the CloudCompare point cloud entity. |
-| **Color Ramp** | `Banded / Custom` | Discrete color scheme used in CloudCompare to visually differentiate joint sets $J_1 \dots J_K$. |
+| **Poles Visualisation** | `Poles by Family` | Stereogram rendering mode where individual poles are color-coded according to assigned discontinuity set ID. |
+| **Color Ramp** | `Banded / Custom` | Discrete color scheme used to visually differentiate joint sets $J_1 \dots J_K$. |
 
 ---
 
