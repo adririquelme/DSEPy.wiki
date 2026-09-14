@@ -1,49 +1,49 @@
-# 📏 Normal Set Spacing (Espaciado Normal de Familia)
+# 📏 Normal Set Spacing
 
-El cálculo del **espaciado normal de familia** (*normal set spacing*) mediante nubes de puntos 3D se basa en determinar la distancia ortogonal entre planos adyacentes pertenecientes a un mismo conjunto o familia de discontinuidades, aprovechando la geometría tridimensional de los parches de roca expuestos (*clusters*).
+The calculation of **normal set spacing** using 3D point clouds is based on determining the orthogonal distance between adjacent planes belonging to the same set of discontinuities, leveraging the three-dimensional geometry of exposed rock patches (*clusters*).
 
 ---
 
-## 1. Fundamento Teórico y Geométrico
+## 1. Theoretical and Geometric Foundation
 
-En los métodos tradicionales, el espaciado se mide sobre una línea o testigo (*scanline*). En una nube de puntos 3D, las discontinuidades se presentan como agrupaciones discontinuas de puntos (*clusters*) dispersas en el espacio.
+In traditional methods, spacing is measured along a 1D line or borehole (*scanline*). In a 3D point cloud, discontinuities appear as discrete clusters of points scattered in 3D space.
 
-Para calcular el espaciado normal de forma analítica y objetiva, el método establece las siguientes premisas geométricas:
+To calculate the normal spacing analytically and objectively, the method establishes the following geometric premises:
 
-1. **Clasificación previa**: Cada punto de la nube debe estar asignado previamente a una familia de discontinuidades (`DS_id`) y a un clúster plano específico (`cluster_id`) mediante herramientas de segmentación.
-2. **Paralelización de planos (Vector Normal Único)**: Para evitar distorsiones causadas por variaciones locales de orientación o rugosidad, todos los planos ajustados a los clústeres de una misma familia se fuerzan a compartir el mismo vector normal unitario $(A, B, C)$, correspondiente a la orientación media de esa familia.
-3. **Ecuación del plano y posición**: La ecuación general de cada plano ajustado a un clúster se expresa como:
+1. **Prior Classification**: Each point in the cloud must be previously assigned to a discontinuity set (`DS_id`) and a specific planar cluster (`cluster_id`) using segmentation tools.
+2. **Plane Parallelization (Single Normal Vector)**: To prevent distortion caused by local orientation variations or roughness, all planes fitted to clusters of the same set are forced to share the same unit normal vector $(A, B, C)$, corresponding to the mean orientation of that set.
+3. **Plane Equation and Position**: The general equation for each plane fitted to a cluster is expressed as:
    $$A \cdot x + B \cdot y + C \cdot z + D = 0$$
-   Donde $(A, B, C)$ define la orientación de la familia y el término independiente $D$ representa la posición espacial del plano a lo largo del vector normal.
-4. **Distancia ortogonal entre planos**: Dado que todos los planos de la familia son paralelos por definición, la distancia perpendicular (espaciado normal) entre dos planos con parámetros de posición $D_1$ y $D_2$ es:
-   $$\text{Espaciado Normal} = |D_1 - D_2|$$
+   Where $(A, B, C)$ defines the orientation of the set, and the scalar parameter $D$ represents the spatial position of the plane along the normal vector.
+4. **Orthogonal Distance Between Planes**: Since all planes in the set are parallel by definition, the perpendicular distance (normal spacing) between two planes with position parameters $D_1$ and $D_2$ is simply:
+   $$\text{Normal Spacing} = |D_1 - D_2|$$
 
 ---
 
-## 2. Algoritmo de Cálculo en el Espacio 3D
+## 2. 3D Calculation Algorithm
 
-Para determinar qué clúster está vinculado con cuál en un macizo rocoso (donde los planos no son infinitos ni continuos), el algoritmo realiza la conexión analizando la proximidad tridimensional entre los puntos de cada parche:
+To determine which cluster is physically connected to another in a rock mass (where planes are neither infinite nor continuous), the algorithm evaluates the three-dimensional proximity between the points of each patch:
 
-1. **Ordenación de clústeres**: Todos los clústeres pertenecientes a una familia se ordenan de forma ascendente en función de su parámetro $D$ (creando una lista ordenada $D_{\text{sorted}}$).
-2. **Definición del conjunto de búsqueda**: Para un clúster activo $Q$, se conforma un conjunto de puntos de búsqueda $R$ que incluye todos los puntos de la familia excepto los del propio clúster $Q$ (y los procesados previamente).
-3. **Identificación del vecino más cercano en 3D**:
-   * Se calcula la distancia euclídea tridimensional desde cada punto de $Q$ a cada punto de $R$.
-   * Se identifica el punto $p \in R$ que presente la menor distancia física con respecto a $Q$.
-   * El clúster al que pertenece dicho punto $p$ ($P_{id}$) se define como el **clúster vecino conectado**.
-4. **Cálculo del espaciado**: Se calcula el espaciado normal ortogonal entre el clúster $Q$ y su vecino $P_{id}$ mediante $|D_1 - D_2|$.
-5. **Iteración**: El clúster $Q$ se remueve del conjunto $R$ para evitar enlaces duplicados o retrospectivos en las siguientes fases del bucle.
-6. **Estadística global**: Tras procesar todos los clústeres de la familia, se genera una distribución de valores de espaciado y se determina el valor medio, la moda, el rango y la función de densidad mediante estimación por kernel (KDE).
+1. **Cluster Sorting**: All clusters belonging to a set are sorted in ascending order according to their parameter $D$ (creating a sorted list $D_{\text{sorted}}$).
+2. **Search Set Definition**: For an active cluster $Q$, a search point set $R$ is created, containing all points of the set except those belonging to $Q$ (and previously processed clusters).
+3. **3D Nearest Neighbor Identification**:
+   * The 3D Euclidean distance is computed from every point in $Q$ to every point in $R$.
+   * The point $p \in R$ with the smallest physical distance to $Q$ is identified.
+   * The cluster containing point $p$ ($P_{id}$) is designated as the **connected neighbor cluster**.
+4. **Spacing Computation**: The orthogonal normal spacing between cluster $Q$ and its neighbor $P_{id}$ is calculated as $|D_1 - D_2|$.
+5. **Iteration**: Cluster $Q$ is removed from the search pool to prevent duplicate or backward links in subsequent steps.
+6. **Global Statistics**: Once all clusters in the set are processed, a spacing distribution is generated, determining the mean, mode, range, and Kernel Density Estimation (KDE).
 
 ---
 
-## 3. Ajuste y Alineación de Clusters
+## 3. Cluster Adjustment and Alignment
 
-El ruido instrumental del escáner 3D o la rugosidad de la superficie pueden hacer que dos parches expuestos que pertenecen al mismo plano físico continuo tengan valores de $D$ levemente distintos ($D_a$ y $D_b$), interpretándose erróneamente como dos fracturas paralelas distintas.
+Instrumental noise from 3D scanners or natural surface roughness can cause two exposed patches belonging to the same continuous fracture plane to have slightly different $D$ values ($D_a$ and $D_b$), leading to false parallel spacing.
 
-Para evitar esto, el método aplica una prueba de solapamiento basada en la dispersión de los puntos respecto al plano:
+To prevent this, the method applies an overlap test based on point dispersion relative to the fitted plane:
 
-1. Se calcula la desviación estándar ($\sigma_a$ y $\sigma_b$) de las distancias de los puntos de cada clúster respecto a su plano ajustado.
-2. Se evalúa la condición de pertenencia al mismo plano:
+1. The standard deviation ($\sigma_a$ and $\sigma_b$) of the point-to-plane distances for each cluster is calculated.
+2. The co-planarity condition is evaluated:
    $$k \cdot (\sigma_a + \sigma_b) \ge |D_a - D_b|$$
-   *(donde $k$ es un parámetro de tolerancia, habitualmente $k = 1$)*.
-3. Si la condición se cumple, ambos clústeres se consideran parte de la misma discontinuidad física, redefiniendo $D_b = D_a$, por lo que no se genera un falso espaciado entre ellos.
+   *(where $k$ is a tolerance parameter, typically $k = 1$)*.
+3. If the condition is met, both clusters are treated as part of the same physical discontinuity, redefining $D_b = D_a$, thereby preventing false spacing values.
