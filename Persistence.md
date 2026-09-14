@@ -74,6 +74,6 @@ The persistence calculation module provides an interactive interface for setting
 
 ## References
 
-1. **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass discontinuity set identification from 3D point clouds*. Computers & Geosciences, 68, 38-52.
-2. **Discontinuity Characterization and Point Cloud Processing Documentation** (2024). *3D Discontinuity Persistence Module User & Theoretical Manual*.
-3. **Mauldon, A.** (1994). *Intersection probabilities for rock joints*. International Journal of Rock Mechanics and Mining Sciences & Geomechanics Abstracts, 31(6), 361-364.
+1. **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass discontinuity set identification from 3D point clouds*. Computers & Geosciences, 68, 38-52. [https://doi.org/10.1016/j.cageo.2014.03.014](https://doi.org/10.1016/j.cageo.2014.03.014)
+2. **Discontinuity Characterization Module Documentation** (2024). *3D Discontinuity Persistence Module User & Theoretical Manual*. [Project Repository Documentation](./)
+3. **Mauldon, A.** (1994). *Intersection probabilities for rock joints*. International Journal of Rock Mechanics and Mining Sciences & Geomechanics Abstracts, 31(6), 361-364. [https://doi.org/10.1016/0148-9062(94)90006-2](https://doi.org/10.1016/0148-9062(94)90006-2)
