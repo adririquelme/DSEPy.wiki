@@ -3,6 +3,7 @@
 The calculation of **normal set spacing** in 3D point clouds determines the orthogonal distance between adjacent discontinuity planes within the same joint set. To accurately represent rock mass geometry, **DSEpy** implements two distinct geometric hypotheses.
 
 ![Normal Set Spacing Hypotheses](https://ars.els-cdn.com/content/image/1-s2.0-S0013795215002045-gr1.jpg)
+
 *Figure 1: Conceptual representation of normal set spacing models: (a) Persistent planes along a virtual scanline; (b) Non-persistent planes using nearest 3D cluster neighbors (Source: Riquelme et al., 2015).*
 
 ---
@@ -46,6 +47,7 @@ The **Normal Spacing** window allows users to configure calculation thresholds a
 Upon execution, **DSEpy** generates both graphical density plots and detailed data tables comparing both hypotheses.
 
 ![Multi-set KDE spacing distributions and tabular output table](https://github.com/user-attachments/assets/50b12812-1c8f-4163-a960-5e19a61b21a4)
+
 *Figure 3: Multi-set KDE spacing distributions and tabular output table.*
 
 ### A. Graphical Output ("Normal Spacing by Family")
