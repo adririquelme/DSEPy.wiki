@@ -15,7 +15,7 @@ Where:
 * $\sigma_1$ and $\sigma_2$ are the standard deviations of point-to-plane distances for each cluster.
 * $k$ is a user-defined tolerance factor.
 
-* **Cluster Merging**: When this condition is met, coplanar clusters are merged into a single continuous geometric entity [1, 2]. Following Mauldon (1994) [3], assuming that intermittent coplanar discontinuities form a single unified persistent surface is a conservative and safe assumption for rock mass mechanical stability analysis [2].
+* **Cluster Merging**: When this condition is met, coplanar clusters are merged into a single continuous geometric entity [1, 2]. Following Mauldon (1994, 1998) [3, 4], assuming that intermittent coplanar discontinuities form a single unified persistent surface is a conservative and safe assumption for rock mass mechanical stability analysis [2].
 
 ## 2. Coordinate Transformation and Convex Hull
 
@@ -74,6 +74,7 @@ The persistence calculation module provides an interactive interface for setting
 
 ## References
 
-1. **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass discontinuity set identification from 3D point clouds*. Computers & Geosciences, 68, 38-52. [https://doi.org/10.1016/j.cageo.2014.03.014](https://doi.org/10.1016/j.cageo.2014.03.014)
-2. **Discontinuity Characterization Module Documentation** (2024). *3D Discontinuity Persistence Module User & Theoretical Manual*. [Project Repository Documentation](./)
-3. **Mauldon, A.** (1994). *Intersection probabilities for rock joints*. International Journal of Rock Mechanics and Mining Sciences & Geomechanics Abstracts, 31(6), 361-364. [https://doi.org/10.1016/0148-9062(94)90006-2](https://doi.org/10.1016/0148-9062(94)90006-2)
+1. **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass discontinuity set identification from 3D point clouds*. Computers & Geosciences, 68, 38-52. [DOI: 10.1016/j.cageo.2014.03.014](https://doi.org/10.1016/j.cageo.2014.03.014)
+2. **Discontinuity Characterization Module Documentation** (2024). *3D Discontinuity Persistence Module User & Theoretical Manual*.
+3. **Mauldon, A.** (1994). *Relative volume of structural blocks in rock masses*. International Journal of Rock Mechanics and Mining Sciences & Geomechanics Abstracts, 31(2), 127-134. [DOI: 10.1016/0148-9062(94)90466-1](https://doi.org/10.1016/0148-9062(94)90466-1)
+4. **Mauldon, A.** (1998). *Estimating mean fracture trace length and circular fracture diameter*. International Journal of Rock Mechanics and Mining Sciences, 35(7), 839-858. [DOI: 10.1016/S0148-9062(98)00007-5](https://doi.org/10.1016/S0148-9062(98)00007-5)
