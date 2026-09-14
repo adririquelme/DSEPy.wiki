@@ -1,6 +1,6 @@
 # Normal Vector Colour Optimisation
 
-The **Normal Vector Colour Optimisation** tool in DSE allows users to resolve visual colour discontinuities on subvertical planar structures (dip $\beta \approx 90^\circ$). By applying a temporary 3D rigid rotation matrix $R$ to the normal vectors prior to mapping them into a cylindrical colour space (e.g., HSV, CIELCH, or CIELCHMod), this module eliminates boundary artefacts in stereographic projections and 3D point cloud visualisations without altering the geographic reference of the original structural data.
+The **Normal Vector Colour Optimisation** tool in DSE allows users to resolve visual colour discontinuities on subvertical planar structures (dip $\beta \approx 90^\circ$). By applying a temporary 3D rigid rotation matrix $R$ to the normal vectors prior to mapping them into a cylindrical colour space, this module eliminates boundary artefacts in stereographic projections and 3D point cloud visualisations without altering the geographic reference of the original structural data.
 
 ---
 
@@ -39,22 +39,74 @@ The optimisation dialog is structured into parameter setup controls, a real-time
 | **Maximum generations** | Convergence limit for the Genetic Algorithm. | `50` – `80` |
 | **Population multiplier** | Multiplier defining total GA population size per generation relative to the problem dimension. | `12` |
 | **Random seed** | Integer seed for pseudorandom number generation. Leave blank for stochastic runs or specify an integer for reproducible results. | *Blank* |
-| **Colour space** | Target color space for vector projection (`HSV`, `CIELCH`, or `CIELCHMod`). | `HSV` / `CIELCHMod` |
-| **Value / lightness (0-100)** | Radial saturation limit percentage ($P$) for `CIELCHMod` or global intensity for `HSV`. | `80` |
+| **Colour space** | Target color space for vector projection (`HSV`, `CIELAB`, `CIELCH`, `CIELCHMod`, `OKLCH`, or `HSLuv`). | `CIELCHMod` / `OKLCH` |
+| **Value / lightness (0-100)** | Radial saturation limit percentage ($P$) for `CIELCHMod` or global lightness/value for `HSV`/`CIELCH`. | `80` |
 
-### Available Colour Spaces
+---
+
+## 3. Detailed Description of Available Colour Spaces
+
+DSE projects normal vectors onto a lower-hemisphere stereographic projection where:
+* **Dip Direction ($\alpha \in [0^\circ, 360^\circ]$):** Maps directly to the azimuthal angle $\theta$ (polar coordinate).
+* **Dip Angle ($\beta \in [0^\circ, 90^\circ]$):** Maps to the dimensionless radial coordinate $R \in [0, 1]$, defined as $R = \beta / 90^\circ$.
 
 ![color-maps-comparison](color-maps-comparison.png)
-*Comparison of available cylindrical colour spaces projected onto stereographic space*
+*Comparison of available cylindrical colour spaces projected onto stereographic space: (a) HSV, (b) CIELAB, (c) CIELCH, (d) CIELCHmod, (e) OKLCH, and (f) HSLuv.*
 
-* **HSV:** Simple cylindrical projection mapping dip direction $\alpha$ to Hue $H$ and dip angle $\beta$ to Saturation $S$.
-* **CIELCH:** Perceptually uniform colour space mapping dip direction to Hue angle $h^\circ$ and dip angle to Chroma $C^*$.
-* **CIELCHMod (Modified CIELCH):** A modified CIELCH formulation tailored for structural geology. It introduces a radial saturation threshold $r_{sat} = P / 100$ based on the **Value / lightness** parameter:
-  * For normalized dip radii $r \le r_{sat}$, Chroma increases linearly from $0$ to maximum chroma $C_{max}$.
-  * For $r > r_{sat}$, Chroma saturates at $C_{max}$.
-  * **Advantage:** Concentrates full chromatic variation within a target dip range, maximizing visual discrimination on gentle-to-moderate dips while avoiding gamut clipping at high dip angles.
+### (a) HSV (Hue, Saturation, Value)
+* **Overview:** Standard cylindrical coordinate transformation of the sRGB space.
+* **Mapping:** Dip direction $\alpha$ controls Hue $H \in [0, 1]$, normalized dip radius $R$ controls Saturation $S \in [0, 1]$, and Value $V$ is constant ($0.85$).
+* **Characteristics:** Extremely fast to compute, but **perceptually non-uniform**. Human vision perceives yellow and green hues as significantly brighter than blues, introducing non-geological brightness highlights.
 
-### Optimisation Results & Manual Angle Editing
+### (b) CIELAB (CIE $L^*a^*b^*$)
+* **Overview:** A perceptually uniform color space established by the CIE in 1976.
+* **Mapping:** Uses Cartesian chromaticity coordinates $(a^*, b^*)$ proportional to $R \cdot \cos(\theta)$ and $R \cdot \sin(\theta)$ with constant Lightness ($L^* = 70.0$).
+* **Characteristics:** Eliminates brightness bias by enforcing uniform Euclidean color distances.
+
+### (c) CIELCH (CIE $L^*C^*h^\circ$)
+* **Overview:** The polar/cylindrical form of CIELAB.
+* **Mapping:** Holds Lightness constant ($L^* = 70.0$), maps dip direction directly to Hue Angle ($h^\circ = \alpha$), and maps dip angle to Chroma ($C^* = R \cdot C_{max}$).
+* **Characteristics:** Highly intuitive for stereonets as direction and inclination are decoupled into Hue and Chroma.
+
+### (d) CIELCHmod (Modified CIELCH)
+* **Overview:** A custom color space developed specifically for structural geology applications in DSE to resolve subvertical joint sets ($\beta > 70^\circ$).
+
+#### Mathematical Formulation
+CIELCHmod introduces a radial saturation threshold $r_{sat} = P / 100 \in (0, 1]$, configured via the **Value / lightness** parameter:
+
+1. **Lightness ($L^*$):** $L^* = 70.0$
+2. **Hue Angle ($h^\circ$):** $h^\circ = \alpha$
+3. **Modified Chroma ($C^*_{mod}$):**
+   $$C^*_{mod}(R) = C_{max} \cdot \min\left( \frac{R}{r_{sat}}, 1.0 \right)$$
+
+* **Operational Effect:** For $R \le r_{sat}$, Chroma increases linearly. For $R > r_{sat}$, Chroma saturates at $C_{max}$ (e.g., $80.0$). This concentrates chromatic variation on gentle-to-moderate dips while maintaining maximum visual contrast across steep discontinuities.
+
+### (e) OKLCH
+* **Overview:** Polar representation of the Oklab color model (Ottosson, 2020).
+* **Mapping:** Maps dip to Chroma ($C = R \cdot 0.22$) and direction to Hue ($h$).
+* **Characteristics:** Delivers state-of-the-art perceptual uniformity. Unlike CIELAB, it completely eliminates hue-shift artifacts (such as blue shifting toward purple as chroma increases), making it ideal for publication figures.
+
+### (f) HSLuv
+* **Overview:** A human-friendly adaptation of CIELUV with a normalized sRGB display boundary.
+* **Mapping:** Scales saturation relative to the displayable color gamut at lightness $L^* = 70.0$.
+* **Characteristics:** Prevents gamut clipping and ensures uniform contrast across all hue directions on standard monitors.
+
+---
+
+### Summary Comparison Table
+
+| Map | Label | Perceptual Uniformity | Outer Border Chroma Behavior | Primary Application in DSE |
+| :--- | :---: | :--- | :--- | :--- |
+| **HSV** | (a) | Low | Linear ($0 \to 100\%$) | Fast rendering / legacy support |
+| **CIELAB** | (b) | High | Linear | Cartesian orientation analysis |
+| **CIELCH** | (c) | High | Linear ($0 \to C_{max}$) | Standard polar projection |
+| **CIELCHmod** | (d) | High | **Saturates early at $R \ge r_{sat}$** | **Default choice for steep joint sets** |
+| **OKLCH** | (e) | **Excellent** | Linear | High-precision scientific graphics |
+| **HSLuv** | (f) | High | Gamut-normalized | Screen-consistent cross-platform display |
+
+---
+
+## 4. Optimisation Results & Manual Angle Editing
 
 * **Calculated Angles Panel:** Displays the Euler rotation angles $(\theta_1, \theta_2, \theta_3)$ in degrees ($^\circ$) and the resulting **Objective value**.
 * **Manual Editing:** Users can directly type or edit custom rotation angles into the input fields and click **Apply angles** to evaluate specific rotations without running the Genetic Algorithm.
@@ -70,7 +122,7 @@ The optimisation dialog is structured into parameter setup controls, a real-time
 
 ---
 
-## 3. Mathematical Background
+## 5. Mathematical Background
 
 When mapping normal vectors to colour spaces based on dip direction and dip angle, subvertical discontinuities often split across opposite edges of the projection circle due to noise and surface roughness. This produces artificial, high-contrast colour jumps across continuous planar faces.
 
@@ -95,13 +147,13 @@ $$\beta_{eq} = 91^\circ - \frac{1}{\overline{OF} + \frac{1}{91^\circ}}$$
 
 ---
 
-## 4. Workflow Step-by-Step
+## 6. Workflow Step-by-Step
 
 1. **Open the Optimiser**: Navigate to `Tools` $\rightarrow$ `Normal Colour Optimisation`.
 2. **Configure Parameters**:
    * Set **Degrees of freedom** to `3`.
    * Choose an **Objective function** (`rational_vertical_asymptote`).
-   * Select the target **Colour space** (`HSV`, `CIELCH`, or `CIELCHMod`).
+   * Select the target **Colour space** (`CIELCHMod` or `OKLCH`).
    * Adjust **Subsample (%)** (`10%` to `25%`).
 3. **Run Optimization or Set Manual Angles**:
    * Click **Compute** (first toolbar button) to find optimal rotation angles via Genetic Algorithm.
@@ -113,7 +165,7 @@ $$\beta_{eq} = 91^\circ - \frac{1}{\overline{OF} + \frac{1}{91^\circ}}$$
 
 ---
 
-## 5. References
+## 7. References
 
 * Riquelme, A. J., et al. *Optimisation of 3D point cloud colour mapping based on normal vector orientations*. [doi:10.1016/j.jrmge.2025.12.059](https://doi.org/10.1016/j.jrmge.2025.12.059)
-* DSE Official Documentation: [https://personal.ua.es/en/ariquelme/dse-wiki/dse-wiki.html](https://personal.ua.es/en/ariquelme/dse-wiki/dse-wiki.html)
+* DSE Official Documentation: [Personal UA DSE Wiki](https://personal.ua.es/en/ariquelme/dse-wiki/dse-wiki.html)
