@@ -21,7 +21,7 @@ Where:
 
 Once coplanar clusters within a set are merged, a rigid spatial transformation is performed using a rotation matrix $R(\beta, \alpha)$ aligned with the dip ($\beta$) and dip direction ($\alpha$) of the discontinuity set.
 
-[persistencia_equema.pdf](https://github.com/user-attachments/files/32193520/persistencia_equema.pdf)
+<img width="2695" height="1841" alt="fig03" src="https://github.com/user-attachments/assets/31e279f3-fb63-4b8a-9147-8dc02641aac9" />
 
 *Figure 1: Geometric scheme illustrating the global coordinate system $(X, Y, Z)$, local coordinate system $(O'X'Y'Z')$, coplanar cluster projections (Cluster 1, Cluster 2, Cluster 3), and the resulting Convex Hull polygon.*
 
