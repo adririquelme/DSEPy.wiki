@@ -51,7 +51,7 @@ DSE projects normal vectors onto a lower-hemisphere stereographic projection ove
 * **Dip Angle ($\beta \in [0^\circ, 90^\circ]$):** Derived from radial distance $r = \sqrt{x^2 + y^2} \in [0, 1]$, where $r = \beta / 90^\circ$.
 
 ![Comparison of available cylindrical colour spaces](https://github.com/user-attachments/assets/6a8cb9a6-66b5-4a74-98aa-8af2f13ac40d)
-*Comparison of available cylindrical colour spaces projected onto stereographic polar grids (Falsilla Riquelme): (a) HSV, (b) CIELAB, (c) CIELCH, (d) CIELCHMod, (e) OKLCH, and (f) HSLuv.*
+*Comparison of available cylindrical colour spaces projected onto stereographic polar grids: HSV, CIELAB, CIELCH, CIELCHMod, OKLCH, and HSLuv.*
 
 
 ### (a) HSV (Hue, Saturation, Value)
