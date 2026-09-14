@@ -99,6 +99,7 @@ Unclassified points (value `0`) represent non-systematic jointing, blast damage,
 4. Click **OK**. CloudCompare creates a new child point cloud containing only classified discontinuity sets.
 
 <img src="https://github.com/user-attachments/assets/45278cc1-02af-4a68-98ad-4ced4bd254a6" alt="fig3_cc_filter_by_value" width="50%" />
+
 *Filtering unclassified points (value 0) in CloudCompare using the Filter by Value tool.*
 
 ---
