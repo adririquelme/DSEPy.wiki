@@ -3,6 +3,7 @@
 The calculation of **normal set spacing** in 3D point clouds determines the orthogonal distance between adjacent discontinuity planes within the same joint set. To address the physical reality of rock exposures, **DSEpy** implements two distinct geometric hypotheses.
 
 ![Normal Set Spacing Hypotheses](https://ars.els-cdn.com/content/image/1-s2.0-S0013795215002045-gr1.jpg)
+
 *Figure 1: Conceptual representation of normal set spacing models and 3D cluster projection along the mean normal axis (Source: Riquelme et al.).*
 
 ---
