@@ -79,7 +79,7 @@ The **Sort Clusters by** dropdown defines the ordering criterion used to assign 
 
 Upon clicking **Classify Point Cloud** / **Run Spatial Clustering**, DSEpy writes a new integer Scalar Field named `Cluster id` (or `cl`) directly to the active CloudCompare entity.
 
-<img src="https://github.com/user-attachments/assets/REPLACE_WITH_FIG02_HASH" alt="CloudCompare Cluster Scalar Field" width="100%" />
+<img src="https://github.com/user-attachments/assets/ea799427-8d05-41cf-a18c-27bab5ae00c7" width="100%"/>
 *3D Point Cloud in CloudCompare color-coded by the Cluster id scalar field, displaying individual spatial joint facets.*
 
 ---
@@ -97,7 +97,7 @@ To facilitate detailed manual inspection of individual joint planes:
 
 DSEpy can fit synthetic 3D geometric facet polygons to each isolated spatial cluster. These facets simplify point cloud geometry into clean 3D CAD/GIS surfaces suitable for slope stability modeling, block kinematic analysis, or fracture network generation.
 
-<img src="https://github.com/user-attachments/assets/REPLACE_WITH_FIG03_HASH" alt="CloudCompare Facet Shapes Overlay" width="100%" />
+<img src="https://github.com/user-attachments/assets/e3804313-5399-4ccb-8958-a8f367046379" width="100%" alt="CloudCompare Facet Shapes Overlay"/>
 *3D Disk facet shapes fitted to individual spatial clusters and exported directly into CloudCompare.*
 
 ---
