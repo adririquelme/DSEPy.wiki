@@ -1,6 +1,6 @@
 # Methodological Workflow Overview
 
-**DSEpy** provides a complete semi-automatic workflow for rock mass discontinuity analysis on 3D point clouds. It transitions from raw spatial coordinates $(X, Y, Z)$ to structural geomechanical characterisation.
+**DSEpy** provides a complete semi-automatic workflow for rock mass discontinuity analysis on 3D point clouds. It interfaces directly with **CloudCompare (CC)** to transition from raw spatial coordinates $(X, Y, Z)$ and normal vectors $(N_x, N_y, N_z)$ to structural geomechanical characterisation.
 
 ---
 
@@ -27,39 +27,72 @@
                              │
                              ▼
  ┌────────────────────────────────────────────────────────┐
- │ Stage 3: Discontinuity Set Classification             │
- │ • Angular proximity thresholding (theta)              │
- │ • Scalar field assignment per DS                       │
+ │ Stage 3: Point Cloud Set Classification                │
+ │ • Angular proximity thresholding (theta)               │
+ │ • Scalar field assignment per DS in CloudCompare       │
  └───────────────────────────┬────────────────────────────┘
                              │
                              ▼
  ┌────────────────────────────────────────────────────────┐
  │ Stage 4: Spatial Clustering & Geomechanical Metrics    │
- │ • Normal spacing calculation                           │
- │ • Discontinuity persistence estimation                 │
- │ • Fisher orientation statistics (K parameter)          │
- │ • 3D Facet Mesh extraction in CloudCompare             │
+ │ • DBSCAN spatial segmentation per family               │
+ │ • Planar equation fitting (Fixed / Free orientation)  │
+ │ • Spacing, Persistence, and 3D Facet Mesh extraction   │
  └────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 📋 Detailed Stage Breakdown
+## 🖥️ Interactive GUI Workflow & CloudCompare Integration
 
-### Stage 1: Colour Optimisation
-Before statistical classification, DSEpy converts calculated point normal vectors into high-contrast chromatic representations. This allows structural geologists to inspect structural domains, joint sets, and fault planes visually directly on the 3D point cloud model.
+### 1. Point Cloud Connection & Active Entity
+* **DBTree Selection:** Upon launching DSEpy, the module automatically targets the active point cloud entity selected in CloudCompare's Database Tree (`DBTree`).
+* **Validation & Refresh:** If no point cloud is highlighted in CC, DSEpy notifies the user that no active entity is detected. To resolve this:
+  1. Highlight the target point cloud in CC's `DBTree`.
+  2. Click the **Update / Refresh** button in DSEpy to establish the connection.
 
-### Stage 2: Stereonet Analysis & Pole Extraction
-Point cloud normal orientations are projected onto an equal-area (Lambert) lower-hemisphere stereonet. DSEpy applies spherical Kernel Density Estimation (KDE) to automatically highlight concentration peaks, identifying the principal dip and dip direction of each discontinuity set.
+---
 
-### Stage 3: Point Cloud Classification
-Each point in the cloud is assigned to a specific Discontinuity Set (DS) based on the angle between its normal vector and the mean set pole. Points exceeding the selected angular tolerance ($\theta_{\text{threshold}}$) are flagged as unclassified/random.
+### 2. Stage 1: Principal Poles Analysis (`1. Principal Poles` Tab)
+Once connected, switch to the **1. Principal poles** tab to begin processing:
 
-### Stage 4: Spatial Clustering & Facet Extraction
-Points belonging to the same orientation set are grouped spatially using distance-based clustering algorithms. DSEpy computes:
-* **Normal Spacing ($S$):** Perpendicular distance between individual parallel planes.
-* **Persistence & Extent:** Surface area estimation via convex/concave boundary hulls.
-* **Facet Meshes:** Individual 3D planar facets exported as mesh objects within CloudCompare.
+* **Cylindrical Colour Map Visualisation:** 
+  Inspect structural orientation domains directly on the 3D model. If an optimized rotation matrix was previously calculated (via `Tools` $\rightarrow$ `Normal Colour Optimisation`), select it from the rotation dropdown menu; otherwise, DSEpy operates in the original geographic coordinate space.
+* **Stereonet Projection & Density Estimation:**
+  * Project normal vectors onto a lower-hemisphere stereonet using **Equal-angle** (Wulff) or **Equal-area** (Schmidt) projections.
+  * Compute spherical Kernel Density Estimation (KDE) to generate density contours for poles and principal pole peaks.
+* **Principal Poles Summary & Manual Editing:**
+  * Clicking the **Automatic calculation** button extracts density peaks and populates the **Principal Poles Summary** panel on the right.
+  * Geologists can manually edit, reorder, add, or delete principal poles to reflect field observations.
+* **Pairwise Angles:**
+  The **Pairwise Angles** table displays inter-set angular distances (in degrees) between all identified principal poles.
+* **Progressive Interface Unlocking:**
+  Downstream workflow tabs (Clustering, Geomechanical metrics) remain disabled until point cloud classification and set assignments are computed.
+
+---
+
+### 3. Stage 2: Point Classification & Scalar Field Assignment
+Assigning principal poles to individual points classifies the point cloud into Discontinuity Sets (DS) based on angular proximity ($\theta_{\text{threshold}}$):
+
+* **Scalar Field Generation:** DSEpy generates a new Scalar Field (SF) on the active point cloud in CloudCompare containing the set index for each point.
+* **Unclassified Points (Value 0):** Points exceeding the maximum angular threshold are designated as unclassified noise and assigned a scalar value of `0`.
+* **Filtering Unclassified Points in CloudCompare:**
+  To isolate classified families, use CC's **Filter by Value** tool (`Edit` $\rightarrow$ `Scalar Fields` $\rightarrow$ `Filter by Value`):
+  * **Minimum:** Set to `1` (excludes unassigned `0` points).
+  * **Maximum:** Keep at the maximum family index.
+* **Iterative Classification Validation:**
+  Inspect the provisional classification in CC's 3D window. If the set boundary assignments require refinement, return to DSEpy, adjust the principal pole orientations or thresholds, and re-run the point assignment. DSEpy will automatically overwrite the existing scalar field in CC.
+
+---
+
+### 4. Stage 3: Spatial Cluster Analysis & Plane Extraction
+Once the provisional classification is accepted, DSEpy unlocks the **Cluster Analysis** tab:
+
+* **DBSCAN Clustering:** Point cloud sets are spatially segmented into individual joint faces using density-based spatial clustering (DBSCAN).
+* **Plane Fitting Options:** For each detected cluster, 3D plane equations are calculated under two modal conditions:
+  * **Fixed Orientation:** Constrains individual plane normals to the mean set pole direction.
+  * **Free Orientation:** Performs an unconstrained local planar fit per cluster.
+* **Sensitivity Warning:** Cluster extraction depends heavily on DBSCAN parameters—specifically the search radius ($\epsilon$) and minimum points ($N_{\text{min}}$). Ensure parameters match the spatial resolution and point density of your dataset.
 
 ---
 
@@ -67,13 +100,13 @@ Points belonging to the same orientation set are grouped spatially using distanc
 
 | Parameter | Requirement / Value | Notes |
 | :--- | :--- | :--- |
-| **Entity Format** | CloudCompare Point Cloud (`ccPointCloud`) | Standard point cloud object |
-| **Normal Vectors** | $N_x, N_y, N_z$ present | Compute via `Edit > Normals > Compute` |
+| **Entity Format** | CloudCompare Point Cloud (`ccPointCloud`) | Standard point cloud object in DBTree |
+| **Normal Vectors** | $N_x, N_y, N_z$ present | Compute via CC (`Edit > Normals > Compute`) |
 | **Coordinate System** | Metric scale (meters recommended) | Essential for correct spacing and area values |
 | **Point Density** | Uniform density preferred | Subsample large clouds if density varies drastically |
 
 ---
 
 ## 🔗 Next Steps
-* Learn about color mapping algorithms in the [[Color-Optimization]] page.
-* See how poles are identified in [[Stereonet-&-Poles]].
+* Learn about color mapping algorithms in [[Normal Vector Colour Optimisation]].
+* See details on density estimation and stereonets in [[Stereonet Analysis & Pole Identification]].
