@@ -72,7 +72,7 @@ DSEpy extracts principal poles automatically using an iterative angular exclusio
 
 Principal pole identification and editing take place in the **1. Principal poles** tab.
 
-<img src="https://github.com/user-attachments/assets/b645e874-b11c-43dd-b2bd-40239f1396f3" alt="fig1_stereonet_interface" width="100%" />
+<img width="1615" height="1219" alt="fig1_stereonet_interface" src="https://github.com/user-attachments/assets/cb067099-29ee-484d-a035-91d188b8c0ce" />
 *DSEpy Stage 1 Interface: Stereonet visualisation with continuous density contours and Principal Poles Summary panel.*
 
 ### Step-by-Step Procedure
@@ -120,7 +120,7 @@ $$\theta_{ij} = \arccos\left( |\mathbf{n}_i \cdot \mathbf{n}_j| \right) \cdot \f
 | **Bins Level ($2^N$)** | `6` ($64 \times 64$ grid) | Grid resolution exponent for 2D KDE. Use `5` ($32 \times 32$) to smooth noise, or `7`–`8` ($128 \times 128$ / $256 \times 256$) for fine detail. |
 | **Min Separ. Angle (deg)** | `20.0°` – `30.0°` | Minimum angular distance ($\theta_{\text{threshold}}$) required between distinct principal pole peaks. |
 | **Maximum Poles (n)** | `5` – `7` | Maximum number of discontinuity set poles ($J_k$) to automatically extract. |
-| **Density Style** | `Corbes de nivell` | Visual style for rendering density contours on the stereogram. |
+| **Density Style** | `Contour lines` | Visual style for rendering density contours on the stereogram. |
 | **Show stereonet labels** | `Checked` | Toggles orientation degree labels on the stereogram perimeter and grid. |
 
 ---
