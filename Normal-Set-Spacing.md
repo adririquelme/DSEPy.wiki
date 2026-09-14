@@ -1,49 +1,44 @@
 # 📏 Normal Set Spacing
 
-The calculation of **normal set spacing** using 3D point clouds is based on determining the orthogonal distance between adjacent planes belonging to the same set of discontinuities, leveraging the three-dimensional geometry of exposed rock patches (*clusters*).
+The calculation of **normal set spacing** in 3D point clouds determines the orthogonal distance between adjacent discontinuity planes within the same joint set. To address the physical reality of rock exposures, **DSEpy** implements two distinct geometric hypotheses.
+
+![Normal Set Spacing Hypotheses](https://ars.els-cdn.com/content/image/1-s2.0-S0013795215002045-gr1.jpg)
+*Figure 1: Conceptual representation of normal set spacing models and 3D cluster projection along the mean normal axis (Source: Riquelme et al.).*
 
 ---
 
-## 1. Theoretical and Geometric Foundation
+## 1. Geometric Hypotheses
 
-In traditional methods, spacing is measured along a 1D line or borehole (*scanline*). In a 3D point cloud, discontinuities appear as discrete clusters of points scattered in 3D space.
+### Hypothesis 1: Persistent Planes (Virtual Scanline Approach)
+* **Core Assumption**: Clusters belonging to the same set are assumed to be **fully persistent**, extending infinitely across the rock mass until they intersect a virtual scanline oriented parallel to the set's average normal vector.
+* **Best Use Case**: Ideal for pervasive, continuous discontinuities such as **bedding planes** (*estratificación*) or regional persistent joints.
+* **Coplanar Merging Requirement**: Prior to calculation, coplanar clusters that belong to the same physical plane must be merged. Without coplanar merging, fragmented patches of a single fracture would produce artificially small spacing values ($S \to 0$).
+* **Geotechnical Considerations**: 
+  * Proper joint set classification is critical. 
+  * Natural rock features such as **undulations or waviness** can cause individual clusters to exhibit local orientations slightly different from the set's mean plane. 
+  * Automated set classification should always be supervised with sound **geotechnical expert judgment** to prevent misattribution of wavy surfaces.
 
-To calculate the normal spacing analytically and objectively, the method establishes the following geometric premises:
-
-1. **Prior Classification**: Each point in the cloud must be previously assigned to a discontinuity set (`DS_id`) and a specific planar cluster (`cluster_id`) using segmentation tools.
-2. **Plane Parallelization (Single Normal Vector)**: To prevent distortion caused by local orientation variations or roughness, all planes fitted to clusters of the same set are forced to share the same unit normal vector $(A, B, C)$, corresponding to the mean orientation of that set.
-3. **Plane Equation and Position**: The general equation for each plane fitted to a cluster is expressed as:
-   $$A \cdot x + B \cdot y + C \cdot z + D = 0$$
-   Where $(A, B, C)$ defines the orientation of the set, and the scalar parameter $D$ represents the spatial position of the plane along the normal vector.
-4. **Orthogonal Distance Between Planes**: Since all planes in the set are parallel by definition, the perpendicular distance (normal spacing) between two planes with position parameters $D_1$ and $D_2$ is simply:
-   $$\text{Normal Spacing} = |D_1 - D_2|$$
-
----
-
-## 2. 3D Calculation Algorithm
-
-To determine which cluster is physically connected to another in a rock mass (where planes are neither infinite nor continuous), the algorithm evaluates the three-dimensional proximity between the points of each patch:
-
-1. **Cluster Sorting**: All clusters belonging to a set are sorted in ascending order according to their parameter $D$ (creating a sorted list $D_{\text{sorted}}$).
-2. **Search Set Definition**: For an active cluster $Q$, a search point set $R$ is created, containing all points of the set except those belonging to $Q$ (and previously processed clusters).
-3. **3D Nearest Neighbor Identification**:
-   * The 3D Euclidean distance is computed from every point in $Q$ to every point in $R$.
-   * The point $p \in R$ with the smallest physical distance to $Q$ is identified.
-   * The cluster containing point $p$ ($P_{id}$) is designated as the **connected neighbor cluster**.
-4. **Spacing Computation**: The orthogonal normal spacing between cluster $Q$ and its neighbor $P_{id}$ is calculated as $|D_1 - D_2|$.
-5. **Iteration**: Cluster $Q$ is removed from the search pool to prevent duplicate or backward links in subsequent steps.
-6. **Global Statistics**: Once all clusters in the set are processed, a spacing distribution is generated, determining the mean, mode, range, and Kernel Density Estimation (KDE).
+### Hypothesis 2: Non-Persistent Planes (Nearest-Neighbor Approach)
+* **Core Assumption**: Discontinuities are assumed to be **non-persistent** (finite patches with limited spatial extent in 3D space).
+* **Core Method**: Instead of assuming infinite extension, the algorithm searches for the **nearest adjacent cluster** in 3D space for each active cluster, calculating the orthogonal distance between them along the set's normal axis.
+* **Best Use Case**: Ideal for localized, discontinuous joint sets, stepping joints, or impersistent fracture networks.
 
 ---
 
-## 3. Cluster Adjustment and Alignment
+## 2. Statistical Distribution & Output in DSEpy
 
-Instrumental noise from 3D scanners or natural surface roughness can cause two exposed patches belonging to the same continuous fracture plane to have slightly different $D$ values ($D_a$ and $D_b$), leading to false parallel spacing.
+**DSEpy** calculates and provides graphical representations for **both hypotheses simultaneously**, reporting the mean spacing value ($\bar{S}$) for each approach:
 
-To prevent this, the method applies an overlap test based on point dispersion relative to the fitted plane:
+1. **Dual Representation**: Allows direct comparison between persistent (virtual scanline) and non-persistent (nearest-neighbor) assumptions.
+2. **Distribution Trend**: As established in classic rock engineering literature (e.g., Priest, Einstein) and consistently observed in empirical 3D point cloud data, spacing values typically follow a **negative exponential distribution**:
+   $$f(S) = \lambda e^{-\lambda S}$$
+   where $\lambda = \frac{1}{\bar{S}}$ represents the discontinuity frequency along the normal direction.
 
-1. The standard deviation ($\sigma_a$ and $\sigma_b$) of the point-to-plane distances for each cluster is calculated.
-2. The co-planarity condition is evaluated:
-   $$k \cdot (\sigma_a + \sigma_b) \ge |D_a - D_b|$$
-   *(where $k$ is a tolerance parameter, typically $k = 1$)*.
-3. If the condition is met, both clusters are treated as part of the same physical discontinuity, redefining $D_b = D_a$, thereby preventing false spacing values.
+---
+
+## 3. Workflow Summary
+
+1. **Pre-processing**: Filter noise and execute coplanar merging to group fragmented facets of the same fracture.
+2. **Supervised Classification**: Validate set assignments to account for surface undulations.
+3. **Execution**: Compute spacing histograms and Kernel Density Estimations (KDE) under both Persistent and Non-Persistent hypotheses.
+4. **Export**: Extract mean spacing values ($\bar{S}$), standard deviations, and probability density curves for rock mass rating (RMR/Q-system) input.
