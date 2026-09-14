@@ -72,7 +72,7 @@ DSEpy extracts principal poles automatically using an iterative angular exclusio
 
 Principal pole identification and editing take place in the **1. Principal poles** tab.
 
-<img width="1615" height="1219" alt="fig1_stereonet_interface" src="https://github.com/user-attachments/assets/cb067099-29ee-484d-a035-91d188b8c0ce" />
+<img src="https://github.com/user-attachments/assets/cb067099-29ee-484d-a035-91d188b8c0ce" alt="fig1_stereonet_interface" width="100%" />
 *DSEpy Stage 1 Interface: Stereonet visualisation with continuous density contours and Principal Poles Summary panel.*
 
 ### Step-by-Step Procedure
