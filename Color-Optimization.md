@@ -40,69 +40,81 @@ The optimisation dialog is structured into parameter setup controls, a real-time
 | **Population multiplier** | Multiplier defining total GA population size per generation relative to the problem dimension. | `12` |
 | **Random seed** | Integer seed for pseudorandom number generation. Leave blank for stochastic runs or specify an integer for reproducible results. | *Blank* |
 | **Colour space** | Target color space for vector projection (`HSV`, `CIELAB`, `CIELCH`, `CIELCHMod`, `OKLCH`, or `HSLuv`). | `CIELCHMod` / `OKLCH` |
-| **Value / lightness (0-100)** | Radial saturation limit percentage ($P$) for `CIELCHMod` or global lightness/value for `HSV`/`CIELCH`. | `80` |
+| **Value / lightness (0-100)** | Radial saturation limit percentage ($P$) or target lightness level ($L^*$). | `75` – `80` |
 
 ---
 
 ## 3. Detailed Description of Available Colour Spaces
 
-DSE projects normal vectors onto a lower-hemisphere stereographic projection where:
-* **Dip Direction ($\alpha \in [0^\circ, 360^\circ]$):** Maps directly to the azimuthal angle $\theta$ (polar coordinate).
-* **Dip Angle ($\beta \in [0^\circ, 90^\circ]$):** Maps to the dimensionless radial coordinate $R \in [0, 1]$, defined as $R = \beta / 90^\circ$.
+DSE projects normal vectors onto a lower-hemisphere stereographic projection overlaid with a polar grid (**Riquelme stereonet overlay / falsilla**):
+* **Azimuth / Dip Direction ($\alpha \in [0^\circ, 360^\circ]$):** Derived from polar coordinate angle $h = \text{arctan2}(y, x)$.
+* **Dip Angle ($\beta \in [0^\circ, 90^\circ]$):** Derived from radial distance $r = \sqrt{x^2 + y^2} \in [0, 1]$, where $r = \beta / 90^\circ$.
 
-![color-maps-comparison](color-maps-comparison.png)
-*Comparison of available cylindrical colour spaces projected onto stereographic space: (a) HSV, (b) CIELAB, (c) CIELCH, (d) CIELCHmod, (e) OKLCH, and (f) HSLuv.*
+<img width="1920" height="967" alt="colourmaps" src="https://github.com/user-attachments/assets/6a8cb9a6-66b5-4a74-98aa-8af2f13ac40d" />
+
+*Comparison of available cylindrical colour spaces projected onto stereographic polar grids (Falsilla Riquelme): (a) HSV, (b) CIELAB, (c) CIELCH, (d) CIELCHMod, (e) OKLCH, and (f) HSLuv.*
 
 ### (a) HSV (Hue, Saturation, Value)
-* **Overview:** Standard cylindrical coordinate transformation of the sRGB space.
-* **Mapping:** Dip direction $\alpha$ controls Hue $H \in [0, 1]$, normalized dip radius $R$ controls Saturation $S \in [0, 1]$, and Value $V$ is constant ($0.85$).
-* **Characteristics:** Extremely fast to compute, but **perceptually non-uniform**. Human vision perceives yellow and green hues as significantly brighter than blues, introducing non-geological brightness highlights.
+* **Overview:** Standard cylindrical coordinate model derived from sRGB color space.
+* **Mathematical Formulation:**
+  * **Hue ($H$):** $H = h / (2\pi) \in [0, 1]$
+  * **Saturation ($S$):** $S = r \in [0, 1]$
+  * **Value ($V$):** $V = \text{GUI Lightness} / 100.0$
+* **Characteristics:** Computationally trivial and fast, but **perceptually highly non-uniform**. Human vision naturally perceives pure yellows and greens as significantly brighter than pure blues, introducing artificial brightness highlights across orientation data.
 
 ### (b) CIELAB (CIE $L^*a^*b^*$)
-* **Overview:** A perceptually uniform color space established by the CIE in 1976.
-* **Mapping:** Uses Cartesian chromaticity coordinates $(a^*, b^*)$ proportional to $R \cdot \cos(\theta)$ and $R \cdot \sin(\theta)$ with constant Lightness ($L^* = 70.0$).
-* **Characteristics:** Eliminates brightness bias by enforcing uniform Euclidean color distances.
+* **Overview:** Perceptually uniform $L^*a^*b^*$ colour space established by the CIE in 1976.
+* **Mathematical Formulation:**
+  * **Lightness ($L^*$):** $L^* = \text{GUI Lightness}$
+  * **Chroma ($C^*$):** $C^* = 100.0 \cdot r$
+  * **Chromatic Coordinates:** $a^* = C^* \cos(h)$, $b^* = C^* \sin(h)$
+* **Characteristics:** Transforms Cartesian coordinate offsets directly to chromatic axes. To handle out-of-gamut values outside physical sRGB limits, DSE performs binary-search gamut mapping that reduces chroma while strictly preserving lightness and hue angle.
 
 ### (c) CIELCH (CIE $L^*C^*h^\circ$)
-* **Overview:** The polar/cylindrical form of CIELAB.
-* **Mapping:** Holds Lightness constant ($L^* = 70.0$), maps dip direction directly to Hue Angle ($h^\circ = \alpha$), and maps dip angle to Chroma ($C^* = R \cdot C_{max}$).
-* **Characteristics:** Highly intuitive for stereonets as direction and inclination are decoupled into Hue and Chroma.
+* **Overview:** Cylindrical polar representation of CIELAB decoupling orientation into Hue angle and Chroma.
+* **Mathematical Formulation:**
+  * **Lightness ($L^*$):** $L^* = \text{GUI Lightness}$
+  * **Chroma ($C^*$):** $C^* = 85.0 \cdot r$
+  * **Hue Angle ($h$):** $h = \text{arctan2}(y, x)$
+* **Characteristics:** Maximum chroma is scaled to $85.0$ to avoid aggressive gamut clipping on saturated primaries, providing a predictable linear progression from center to disk edge.
 
-### (d) CIELCHmod (Modified CIELCH)
-* **Overview:** A custom color space developed specifically for structural geology applications in DSE to resolve subvertical joint sets ($\beta > 70^\circ$).
-
-#### Mathematical Formulation
-CIELCHmod introduces a radial saturation threshold $r_{sat} = P / 100 \in (0, 1]$, configured via the **Value / lightness** parameter:
-
-1. **Lightness ($L^*$):** $L^* = 70.0$
-2. **Hue Angle ($h^\circ$):** $h^\circ = \alpha$
-3. **Modified Chroma ($C^*_{mod}$):**
-   $$C^*_{mod}(R) = C_{max} \cdot \min\left( \frac{R}{r_{sat}}, 1.0 \right)$$
-
-* **Operational Effect:** For $R \le r_{sat}$, Chroma increases linearly. For $R > r_{sat}$, Chroma saturates at $C_{max}$ (e.g., $80.0$). This concentrates chromatic variation on gentle-to-moderate dips while maintaining maximum visual contrast across steep discontinuities.
+### (d) CIELCHMod (Modified CIELCH)
+* **Overview:** Custom color space designed specifically for structural geology in DSE to maximize visual contrast on steep-to-subvertical joint sets ($\beta > 70^\circ$).
+* **Mathematical Formulation:**
+  * **Chroma ($C^*$):** $C^* = 100.0 \cdot r$
+  * **Hue Angle ($h$):** $h = \text{arctan2}(y, x)$
+  * **Variable Lightness ($L^*$):**
+    $$L^*(r) = 50.0 + r \cdot (\text{GUI Lightness} - 50.0)$$
+* **Operational Effect:** Lightness scales dynamically from a neutral grey ($L^*=50.0$) at the center pole ($r=0$) to the target lightness level at the outer circle boundary ($r=1$). This provides high contrast for steep subvertical planes while maintaining uniform chroma scaling.
 
 ### (e) OKLCH
-* **Overview:** Polar representation of the Oklab color model (Ottosson, 2020).
-* **Mapping:** Maps dip to Chroma ($C = R \cdot 0.22$) and direction to Hue ($h$).
-* **Characteristics:** Delivers state-of-the-art perceptual uniformity. Unlike CIELAB, it completely eliminates hue-shift artifacts (such as blue shifting toward purple as chroma increases), making it ideal for publication figures.
+* **Overview:** Polar representation of the modern Oklab perceptual color space (Ottosson, 2020).
+* **Mathematical Formulation:**
+  * **Lightness ($L$):** $L = \text{GUI Lightness} / 100.0$
+  * **Chroma ($C$):** $C = 0.38 \cdot r$
+  * **Hue Angle ($h$):** $h = \text{arctan2}(y, x)$
+* **Characteristics:** State-of-the-art perceptual uniformity. Unlike CIELAB, OKLCH completely eliminates hue-shift artifacts (such as blue shifting towards purple as chroma increases), making it the gold standard for high-precision scientific figures.
 
 ### (f) HSLuv
-* **Overview:** A human-friendly adaptation of CIELUV with a normalized sRGB display boundary.
-* **Mapping:** Scales saturation relative to the displayable color gamut at lightness $L^* = 70.0$.
-* **Characteristics:** Prevents gamut clipping and ensures uniform contrast across all hue directions on standard monitors.
+* **Overview:** Perceptual adaptation of HSL constructed over CIELCH with normalized display gamut boundaries.
+* **Mathematical Formulation:**
+  * **Lightness ($L^*$):** $L^* = \text{GUI Lightness}$
+  * **Normalized Saturation ($S$):** $S = r \in [0, 1]$
+  * **Chroma Scaling:** Evaluates maximum reachable gamut boundary $C_{\max}(h, L^*)$ per hue direction via binary search, then sets $C(r, h) = r \cdot C_{\max}(h, L^*)$.
+* **Characteristics:** Prevents abrupt color saturation clipping at monitor boundaries, ensuring smooth, even contrast transitions regardless of hue direction.
 
 ---
 
 ### Summary Comparison Table
 
-| Map | Label | Perceptual Uniformity | Outer Border Chroma Behavior | Primary Application in DSE |
-| :--- | :---: | :--- | :--- | :--- |
-| **HSV** | (a) | Low | Linear ($0 \to 100\%$) | Fast rendering / legacy support |
-| **CIELAB** | (b) | High | Linear | Cartesian orientation analysis |
-| **CIELCH** | (c) | High | Linear ($0 \to C_{max}$) | Standard polar projection |
-| **CIELCHmod** | (d) | High | **Saturates early at $R \ge r_{sat}$** | **Default choice for steep joint sets** |
-| **OKLCH** | (e) | **Excellent** | Linear | High-precision scientific graphics |
-| **HSLuv** | (f) | High | Gamut-normalized | Screen-consistent cross-platform display |
+| Space | Label | Perceptual Uniformity | Chroma Formulation ($C$) | Lightness Handling ($L^*$) | Primary Application in DSE |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| **HSV** | (a) | Low | $S = r$ | Constant ($V = \text{GUI}/100$) | Legacy / fast preview |
+| **CIELAB** | (b) | High | $C^* = 100 \cdot r$ | Constant ($L^* = \text{GUI}$) | Cartesian chromatic analysis |
+| **CIELCH** | (c) | High | $C^* = 85 \cdot r$ | Constant ($L^* = \text{GUI}$) | Standard polar projection |
+| **CIELCHMod** | (d) | High | $C^* = 100 \cdot r$ | **Dynamic ($50 \to \text{GUI}$)** | **Default choice for steep joints** |
+| **OKLCH** | (e) | **Excellent** | $C = 0.38 \cdot r$ | Constant ($L = \text{GUI}/100$) | High-precision publication figures |
+| **HSLuv** | (f) | High | $C = r \cdot C_{\max}(h, L^*)$ | Constant ($L^* = \text{GUI}$) | Screen-consistent display without clipping |
 
 ---
 
@@ -116,7 +128,7 @@ CIELCHmod introduces a radial saturation threshold $r_{sat} = P / 100 \in (0, 1]
 | Icon / Button | Action | Description |
 | :---: | :--- | :--- |
 | **1. Compute** | **Run Optimisation** | Executes the Genetic Algorithm to search for optimal Euler rotation angles. |
-| **2. Rotated Colored Poles** | **Plot Rotated Poles** | Displays a stereonet of rotated poles rendered with their mapped colours. *(Note: Axes labels are omitted because rotated stereograms represent relative geometry rather than absolute geographic orientations).* |
+| **2. Rotated Colored Poles** | **Plot Rotated Poles** | Displays a stereonet of rotated poles rendered with their mapped colours overlaid with the Riquelme grid. *(Note: Axes labels are omitted because rotated stereograms represent relative geometry rather than absolute geographic orientations).* |
 | **3. Rotated Density** | **Plot Rotated Density** | Displays density contours of the rotated poles on a stereonet without geographic coordinate labels. |
 | **4. Export** | **Export Coloured Cloud to CC** | Applies the current colour mapping and exports/updates the coloured point cloud in CloudCompare. |
 
@@ -135,15 +147,13 @@ The tool optimizes Euler rotation angles to minimize one of the following penalt
    
    $$OF = \sum_{i=1}^{N} \left[ \frac{1}{91^\circ - \beta_i} - \frac{1}{91^\circ} \right]$$
 
-2. **Potential Functions (Linear / Quadratic):**
+2. **Potential Functions (Linear / Quadratic / Cubic):**
    Penalizes steep dips based on power laws weighted by pole density $d_i$:
    
-   $$OF = \frac{\sum_{i=1}^{N} (\beta_i^k \cdot d_i)}{\sum_{i=1}^{N} d_i} \quad \text{where } k=1 \text{ (Linear) or } k=2 \text{ (Quadratic)}$$
+   $$OF = \frac{\sum_{i=1}^{N} (\beta_i^k \cdot d_i)}{\sum_{i=1}^{N} d_i} \quad \text{where } k=1 \text{ (Linear)}, k=2 \text{ (Quadratic)}, \text{ or } k=3 \text{ (Cubic)}$$
 
-### Equivalent Dip Angle ($\beta_{eq}$)
-To evaluate performance across different functions, objective values are converted into an equivalent average dip angle $\beta_{eq}$:
-
-$$\beta_{eq} = 91^\circ - \frac{1}{\overline{OF} + \frac{1}{91^\circ}}$$
+### Gamut Mapping Strategy
+When converting polar coordinates to perceptual colour spaces (CIELAB, CIELCH, OKLCH, HSLuv), requested chromas frequently exceed the sRGB display gamut. DSE utilizes a binary-search gamut mapper (12 to 14 iterations) that preserves lightness $L^*$ and hue $h$ while scaling chroma $C$ to guarantee output RGB values remain within $[0, 1]$.
 
 ---
 
@@ -159,7 +169,7 @@ $$\beta_{eq} = 91^\circ - \frac{1}{\overline{OF} + \frac{1}{91^\circ}}$$
    * Click **Compute** (first toolbar button) to find optimal rotation angles via Genetic Algorithm.
    * *Alternatively:* Manually type known rotation angles into the numerical input fields.
 4. **Inspect Results**:
-   * Review the real-time **Colour space** preview map.
+   * Review the real-time **Colour space** preview map overlaid with the Riquelme grid.
    * Click **Rotated Colored Poles** or **Rotated Density** to inspect the rotated stereograms.
 5. **Export to CloudCompare**: Click the **Export** button (fourth toolbar icon) to transfer the coloured point cloud directly to CloudCompare.
 
