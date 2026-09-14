@@ -19,78 +19,80 @@ When $N_z > 0$ (upper-hemisphere vector), the vector is inverted ($\mathbf{n} \t
 
 ---
 
-### 1.2 Hemispherical Projection Types
+### 1.2 Hemispherical Projection Types & Stereonet Layout
 
-DSEpy supports three lower-hemisphere projection methods. The stereogram layout allows geologists to read the exact spatial orientation (Dip Direction and Dip Angle) of poles directly from their relative position on the grid.
+DSEpy supports three lower-hemisphere projection methods. The custom stereonet grid (*falsilla*) is specifically designed to allow structural geologists to read planar orientations (Dip Direction and Dip Angle) directly from the visual position of each pole on the plot.
 
 1. **Equal-Area Projection:**
    * **Mathematical Formulation:**
      $$R_{\text{Equal-area}} = \sqrt{2} \cdot \sin\left(\frac{\beta}{2}\right)$$
-   * **Characteristics:** Preserves area ratios across the projection disk. Essential for statistical density estimation without areal distortion.
+   * **Characteristics:** Preserves area ratios across the projection disk. Essential for statistical density estimation without spatial distortion.
 
 2. **Equal-Angle Projection:**
    * **Mathematical Formulation:**
      $$R_{\text{Equal-angle}} = \tan\left(\frac{\beta}{2}\right)$$
-   * **Characteristics:** Preserves angular relationships between planes and vectors.
+   * **Characteristics:** Preserves true angular relationships between intersecting structural planes and normal vectors.
 
 3. **Equal-Proportion Projection:**
    * **Mathematical Formulation:**
      $$R_{\text{Equal-proportion}} = \frac{\beta}{90^\circ}$$
-   * **Characteristics:** A direct linear mapping where the radial distance $R \in [0, 1]$ from the stereogram center is linearly proportional to the Dip Angle $\beta$ (or zenith arc length). This preserves equal radial spacing per degree of dip across the entire grid.
+   * **Characteristics:** A direct linear mapping where the radial distance $R \in [0, 1]$ from the stereogram center to the pole is directly proportional to the Dip Angle $\beta$ (the spherical arc distance from the zenith/nadir to the normal vector intersection). This preserves constant radial spacing per degree of dip across the entire grid.
 
 <img src="https://github.com/user-attachments/assets/865af367-312a-4532-b4b4-43cc3938e635" alt="fig2_projections_comparison" width="100%" />
 *Comparison of orientation projections in DSEpy.*
 
 ---
 
-### 1.3 Kernel Density Estimation (KDE) & Grid Resolution
+### 1.3 Kernel Density Estimation (KDE) & Bin Resolution
 
-Continuous pole density is calculated using a 2D Kernel Density Estimation algorithm (adapted from `kde2d`). The spatial resolution of the evaluation grid is governed by the **Bins Level ($2^N$)** parameter:
+Continuous orientation density is calculated using a fast 2D Kernel Density Estimation algorithm (adapted from the bivariate `kde2d` method). The spatial resolution of the evaluation density grid is defined by the **Bins Level ($2^N$)** parameter:
 
-* **Grid Size:** The parameter $N$ defines a grid of $2^N \times 2^N$ evaluation cells across the orientation space.
-* **Standard Resolution ($N = 6$):** A default value of $6$ generates a $64 \times 64$ grid ($4096$ bins), balancing computational speed and resolution.
-* **Lower Resolution ($N = 5$):** Generates a $32 \times 32$ grid ($1024$ bins). Useful for smoothing noisy datasets or ignoring minor angular variations between closely spaced plane orientations.
-* **Higher Resolution ($N = 7 \text{ or } 8$):** Generates $128 \times 128$ ($16384$ bins) or $256 \times 256$ ($65536$ bins) grids. Crucial when high precision is needed to separate two distinct, very close joint set peaks on the stereogram.
+* **Grid Size:** The parameter $N$ sets an evaluation grid of $2^N \times 2^N$ bins across the orientation space.
+* **Standard Resolution ($N = 6$):** Generates a $64 \times 64$ grid ($4096$ bins). This is the default setting, offering an optimal balance between computation speed and peak precision.
+* **Lower Resolution ($N = 5$):** Generates a $32 \times 32$ grid ($1024$ bins). Useful for smoothing out noisy point cloud datasets or ignoring minor angular variations between closely parallel joint planes.
+* **Higher Resolution ($N = 7 \text{ or } 8$):** Generates $128 \times 128$ ($16384$ bins) or $256 \times 256$ ($65536$ bins) grids. Recommended when high precision is required to distinguish two very close orientation peaks on the stereogram.
 
 ---
 
-### 1.4 Automatic Peak Detection & Angular Filtering
+### 1.4 Peak Extraction & Minimum Angular Separation Algorithm
 
-Once density is computed across the evaluation grid, principal poles are extracted using a greedy angular exclusion algorithm:
+DSEpy extracts principal poles automatically using an iterative angular exclusion strategy:
 
-1. **Local Maxima Extraction:** All density peaks (local maxima) across the grid are identified and sorted in descending order of density value.
-2. **First Set Peak ($J_1$):** The global peak with the highest density is automatically assigned as the first principal pole ($J_1$).
-3. **Iterative Angular Evaluation:** The algorithm evaluates candidate peaks in order of decreasing density:
-   * The acute angle $\theta$ between the candidate peak normal vector and **all previously accepted principal poles** ($J_1, J_2, \dots$) is calculated.
-   * **Acceptance Condition:** If $\theta \ge \theta_{\text{threshold}}$ (**Min Separ. Angle**, default $20^\circ$–$30^\circ$), the candidate peak is accepted as a new principal pole ($J_k$).
-   * **Rejection Condition:** If $\theta < \theta_{\text{threshold}}$, the candidate peak is rejected as belonging to an already identified discontinuity set peak.
-4. **Stopping Criterion:** The process continues until no candidates remain or the user-defined **Maximum Poles ($n$)** limit is reached.
+1. **Extraction of Local Maxima:** The algorithm scans the 2D KDE grid and extracts all local density peaks, sorting them in descending order of relative density.
+2. **First Principal Pole ($J_1$):** The global peak with the highest density value is automatically designated as the first Discontinuity Set pole ($J_1$).
+3. **Iterative Angular Evaluation:** The algorithm evaluates each remaining peak candidate in order of decreasing density:
+   * It calculates the acute 3D angle $\theta$ between the candidate peak's normal vector and the normal vectors of **all previously accepted principal poles** ($J_1, J_2, \dots$).
+   * **Acceptance:** If $\theta \ge \theta_{\text{threshold}}$ (**Min Separ. Angle**, typically set to $30^\circ$, or adjusted down to $20^\circ$–$15^\circ$ for sub-parallel sets), the candidate peak is accepted as a new principal pole ($J_k$).
+   * **Rejection:** If $\theta < \theta_{\text{threshold}}$ with respect to *any* already assigned pole, the candidate peak is rejected as part of an existing set cluster.
+4. **Stopping Criterion:** The process repeats until all candidate peaks are evaluated or the user-specified **Maximum Poles ($n$)** limit is reached.
 
 ---
 
 ## 2. Interactive GUI Workflow in DSEpy
 
-Principal pole identification takes place in the **1. Principal poles** tab.
+Principal pole identification and editing take place in the **1. Principal poles** tab.
 
 <img src="https://github.com/user-attachments/assets/b645e874-b11c-43dd-b2bd-40239f1396f3" alt="fig1_stereonet_interface" width="100%" />
-*DSEpy Stage 1 Interface: Stereonet visualisation with density contours and Principal Poles Summary panel.*
+*DSEpy Stage 1 Interface: Stereonet visualisation with continuous density contours and Principal Poles Summary panel.*
 
 ### Step-by-Step Procedure
 
-1. **Configure Projection & Resolution Parameters:**
-   * Select the desired projection: **Equal-area**, **Equal-angle**, or **Equal-proportion**.
-   * Adjust **Bins Level ($2^N$)** according to point cloud noise and density requirements.
-   * Set **Min Separ. Angle (deg)** ($\theta_{\text{threshold}}$) and **Maximum Poles ($n$)**.
-2. **Automatic Peak Extraction:**
-   * DSEpy automatically evaluates the orientation space and populates the **Principal Poles Summary** table with identified sets ($J_1, J_2, \dots$).
-   * The table displays Dip Direction, Dip, relative Density (%), Fisher concentration ($K$), and total assigned points ($N$).
+1. **Configure Projection & Algorithm Parameters:**
+   * **Pole calculation space:** Choose between `Original cloud` or an optimized rotation space.
+   * **Projection:** Select `Equal-area`, `Equal-angle`, or `Equal-proportion`.
+   * **Bins Level ($2^N$):** Set grid resolution ($N = 6$ recommended).
+   * **Min Separ. Angle (deg):** Define the minimum angular distance threshold $\theta_{\text{threshold}}$ (e.g., $20^\circ$–$30^\circ$).
+   * **Maximum Poles (n):** Set the maximum number of principal poles to detect automatically.
+2. **Review Automatic Detections:**
+   * DSEpy automatically computes the density distribution and extracts principal poles, populating the **Principal Poles Summary** table.
+   * The table displays Set ID ($J_1, J_2, \dots$), Dip Direction ($^\circ$), Dip ($^\circ$), relative Density (%), Fisher concentration ($K$), and assigned point count ($N$).
 3. **Manual Editing and Refinement:**
-   Geologists can refine automatic detections using the lower control buttons:
-   * **Add Custom Pole:** Input manual Dip Direction ($\alpha$) and Dip ($\beta$) values to insert field-verified sets.
-   * **Delete Pole:** Remove noise or non-systematic peaks.
-   * **Reorder Sets:** Rearrange set indices ($J_1, J_2, \dots$).
-4. **Pairwise Angle Inspection:**
-   Switch to the **Pairwise angles** tab to evaluate inter-set geometry.
+   Geologists can manually refine automatic detections using the lower control buttons:
+   * **Add Custom Pole:** Enter manual Dip Direction and Dip values to insert known field sets.
+   * **Delete Pole:** Remove noise or secondary non-systematic peaks.
+   * **Reorder Sets:** Move sets up or down to adjust family indexing.
+4. **Inspect Inter-Set Geometry:**
+   Switch to the **Pairwise angles** tab to evaluate inter-set angular relationships.
 
 ---
 
@@ -103,19 +105,22 @@ $$\theta_{ij} = \arccos\left( |\mathbf{n}_i \cdot \mathbf{n}_j| \right) \cdot \f
 <img src="https://github.com/user-attachments/assets/666b403f-1b3f-4ec6-9661-a3392e35536a" alt="fig3_pairwise_angles" width="100%" />
 *Pairwise Angles Table showing inter-set angular distances ($\theta_{ij}$) in degrees.*
 
-* **Geotechnical Significance:** Identifies orthogonal joint systems ($\theta_{ij} \approx 90^\circ$), conjugate joint sets ($\theta_{ij} \approx 60^\circ$), or redundant sub-parallel sets ($\theta_{ij} < 15^\circ$) that should be merged before classification.
+* **Geotechnical Significance:** Helps identify orthogonal joint systems ($\theta_{ij} \approx 90^\circ$), conjugate joint pairs ($\theta_{ij} \approx 60^\circ$), or redundant sub-parallel sets ($\theta_{ij} < 15^\circ$) that should be merged before classification.
 
 ---
 
 ## 4. Interface Parameter Reference
 
-| Parameter | Recommended Value | Description |
+| Parameter | Options / Recommended | Description |
 | :--- | :--- | :--- |
-| **Projection** | `Equal-area` | Method used to project 3D normals onto the 2D stereogram (`Equal-area`, `Equal-angle`, or `Equal-proportion`). |
-| **Bins Level ($2^N$)** | `6` ($64 \times 64$) | Grid resolution exponent for 2D KDE. Use `5` to smooth noisy data or `7`–`8` to separate very close sets. |
+| **Pole calculation space** | `Original cloud` / `Optimised` | Coordinate system used for pole calculation (geographic vs. rotated). |
+| **Colour space** | `HSV`, `CIELAB`, `OKLCH`... | Color space used for mapping 3D normals onto the point cloud model. |
+| **Value / lightness** | `0` – `100` (Default: `80`) | Lightness/value intensity parameter for 3D point cloud color mapping. |
+| **Projection** | `Equal-area` / `Equal-angle` / `Equal-proportion` | Mathematical projection method used for rendering stereonets and density grids. |
+| **Bins Level ($2^N$)** | `6` ($64 \times 64$ grid) | Grid resolution exponent for 2D KDE. Use `5` ($32 \times 32$) to smooth noise, or `7`–`8` ($128 \times 128$ / $256 \times 256$) for fine detail. |
 | **Min Separ. Angle (deg)** | `20.0°` – `30.0°` | Minimum angular distance ($\theta_{\text{threshold}}$) required between distinct principal pole peaks. |
-| **Maximum Poles (n)** | `5` – `7` | Maximum number of principal poles ($J_k$) extracted automatically. |
-| **Density Style** | `Corbes de nivell` | Display mode for continuous density distribution (e.g., Contour lines / Filled contours). |
+| **Maximum Poles (n)** | `5` – `7` | Maximum number of discontinuity set poles ($J_k$) to automatically extract. |
+| **Density Style** | `Corbes de nivell` | Visual style for rendering density contours on the stereogram. |
 | **Show stereonet labels** | `Checked` | Toggles orientation degree labels on the stereogram perimeter and grid. |
 
 ---
