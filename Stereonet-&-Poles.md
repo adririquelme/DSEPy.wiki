@@ -33,7 +33,7 @@ DSEpy supports the two standard hemispherical projections used in rock mechanics
      $$R_{\text{Wulff}} = \tan\left(\frac{\beta}{2}\right)$$
    * **Characteristics:** Preserves angular relationships and conformal shapes (circles on the sphere project as circles). Ideal for geometric constructions and kinematic slope stability analysis (planar, wedge, and toppling failures).
 
-![projections-comparison](fig2_projections_comparison.png)
+<img width="2439" height="1321" alt="fig2_projections_comparison" src="https://github.com/user-attachments/assets/865af367-312a-4532-b4b4-43cc3938e635" />
 *Comparison between (a) Equal-Area / Schmidt and (b) Equal-Angle / Wulff lower-hemisphere projections in DSEpy.*
 
 ---
@@ -62,7 +62,7 @@ Density contours are evaluated over a regular spherical grid. Local maxima are i
 
 The identification and refinement of principal poles take place in the **1. Principal poles** tab.
 
-<img width="1629" height="1120" alt="fig1_stereonet_interface" src="https://github.com/user-attachments/assets/5f1ddf02-0896-413d-8c0b-7352e0ad00a2" />
+<img width="1615" height="1219" alt="fig1_stereonet_interface" src="https://github.com/user-attachments/assets/3ee778b9-794a-4388-9f63-e3e48b7861e1" />
 *DSEpy Stage 1 Interface: Stereonet visualisation with spherical KDE contours and Principal Poles Summary panel.*
 
 ### Step-by-Step Procedure
@@ -90,7 +90,8 @@ The acute angular distance $\theta_{ij} \in [0^\circ, 90^\circ]$ between the mea
 
 $$\theta_{ij} = \arccos\left( |\mathbf{n}_i \cdot \mathbf{n}_j| \right) \cdot \frac{180^\circ}{\pi}$$
 
-![pairwise-angles](fig3_pairwise_angles.png)
+
+<img width="1615" height="1219" alt="fig3_pairwise_angles" src="https://github.com/user-attachments/assets/666b403f-1b3f-4ec6-9661-a3392e35536a" />
 *Pairwise Angles Table showing inter-set angular distances ($\theta_{ij}$) in degrees.*
 
 * **Geotechnical Significance:** Helps identify orthogonal joint systems ($\theta_{ij} \approx 90^\circ$), conjugate joint pairs ($\theta_{ij} \approx 60^\circ$), or sub-parallel redundant sets ($\theta_{ij} < 15^\circ$) that should be merged.
