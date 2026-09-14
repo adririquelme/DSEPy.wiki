@@ -67,7 +67,7 @@ Classification is executed within the **2. DS classification** tab.
 ### 3.1 Poles by Family Stereonet
 In addition to 3D cloud rendering, DSEpy provides a dedicated **Poles by Family** stereogram plot. This visual diagnostic tool renders all point cloud poles color-coded according to their assigned discontinuity set family:
 
-<img src="https://github.com/user-attachments/assets/REPLACE_WITH_YOUR_IMAGE_HASH" alt="Figure_4_polesbyfamily" width="100%" />
+<img  alt="Figure_4_polesbyfamily" src="https://github.com/user-attachments/assets/be3832d6-2f31-404e-a22e-7b0be9c83b97" width="100%"/>
 *Stereogram plot showing point cloud poles color-coded by assigned discontinuity family ($J_1, J_2, J_3$) with unclassified points in grey and mean principal poles marked in yellow.*
 
 #### Diagnostic Advantages:
@@ -98,7 +98,7 @@ Unclassified points (value `0`) represent non-systematic jointing, blast damage,
    * **Max:** Set to the highest family index ($K$).
 4. Click **OK**. CloudCompare creates a new child point cloud containing only classified discontinuity sets.
 
-<img src="https://github.com/user-attachments/assets/45278cc1-02af-4a68-98ad-4ced4bd254a6" alt="fig3_cc_filter_by_value" width="100%" />
+<img src="https://github.com/user-attachments/assets/45278cc1-02af-4a68-98ad-4ced4bd254a6" alt="fig3_cc_filter_by_value" width="50%" />
 *Filtering unclassified points (value 0) in CloudCompare using the Filter by Value tool.*
 
 ---
