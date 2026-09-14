@@ -1,6 +1,6 @@
 # Stereonet Analysis & Principal Pole Identification
 
-The **Stereonet Analysis & Principal Pole Identification** module in DSEpy provides the mathematical and statistical foundation for structural orientation analysis. It projects 3D unit normal vectors $\mathbf{n} = (N_x, N_y, N_z)$ onto 2D lower-hemisphere stereograms, evaluates spherical continuous pole density via Kernel Density Estimation (KDE), and extracts the principal orientation peaks (Discontinuity Set poles).
+The **Stereonet Analysis & Principal Pole Identification** module in DSEpy provides the mathematical and statistical foundation for structural orientation analysis. It projects 3D unit normal vectors $\mathbf{n} = (N_x, N_y, N_z)$ onto 2D lower-hemisphere stereograms, evaluates continuous pole density via 2D Kernel Density Estimation (KDE), and extracts the principal orientation peaks (Discontinuity Set poles).
 
 ---
 
@@ -19,68 +19,78 @@ When $N_z > 0$ (upper-hemisphere vector), the vector is inverted ($\mathbf{n} \t
 
 ---
 
-### 1.2 Spherical Projection Types
+### 1.2 Hemispherical Projection Types
 
-DSEpy supports the two standard hemispherical projections used in rock mechanics:
+DSEpy supports three lower-hemisphere projection methods. The stereogram layout allows geologists to read the exact spatial orientation (Dip Direction and Dip Angle) of poles directly from their relative position on the grid.
 
-1. **Equal-Area Projection (Lambert / Schmidt Net):**
+1. **Equal-Area Projection:**
    * **Mathematical Formulation:**
-     $$R_{\text{Schmidt}} = \sqrt{2} \cdot \sin\left(\frac{\beta}{2}\right)$$
-   * **Characteristics:** Preserves area ratios across the projection disk. A unit area on the sphere covers the exact same area anywhere on the projection. **Essential for density estimation and statistical clustering.**
+     $$R_{\text{Equal-area}} = \sqrt{2} \cdot \sin\left(\frac{\beta}{2}\right)$$
+   * **Characteristics:** Preserves area ratios across the projection disk. Essential for statistical density estimation without areal distortion.
 
-2. **Equal-Angle Projection (Stereographic / Wulff Net):**
+2. **Equal-Angle Projection:**
    * **Mathematical Formulation:**
-     $$R_{\text{Wulff}} = \tan\left(\frac{\beta}{2}\right)$$
-   * **Characteristics:** Preserves angular relationships and conformal shapes (circles on the sphere project as circles). Ideal for geometric constructions and kinematic slope stability analysis (planar, wedge, and toppling failures).
+     $$R_{\text{Equal-angle}} = \tan\left(\frac{\beta}{2}\right)$$
+   * **Characteristics:** Preserves angular relationships between planes and vectors.
 
-<img width="2439" height="1321" alt="fig2_projections_comparison" src="https://github.com/user-attachments/assets/865af367-312a-4532-b4b4-43cc3938e635" />
-*Comparison between (a) Equal-Area / Schmidt and (b) Equal-Angle / Wulff lower-hemisphere projections in DSEpy.*
+3. **Equal-Proportion Projection:**
+   * **Mathematical Formulation:**
+     $$R_{\text{Equal-proportion}} = \frac{\beta}{90^\circ}$$
+   * **Characteristics:** A direct linear mapping where the radial distance $R \in [0, 1]$ from the stereogram center is linearly proportional to the Dip Angle $\beta$ (or zenith arc length). This preserves equal radial spacing per degree of dip across the entire grid.
+
+<img src="https://github.com/user-attachments/assets/865af367-312a-4532-b4b4-43cc3938e635" alt="fig2_projections_comparison" width="100%" />
+*Comparison of orientation projections in DSEpy.*
 
 ---
 
-### 1.3 Spherical Kernel Density Estimation (KDE)
+### 1.3 Kernel Density Estimation (KDE) & Grid Resolution
 
-Traditional density counting (e.g., Fisher or Schmidt 1% counting grids) introduces grid orientation bias. DSEpy implements continuous **Spherical Kernel Density Estimation** using a von Mises-Fisher (vMF) kernel directly on the unit sphere $S^2$.
+Continuous pole density is calculated using a 2D Kernel Density Estimation algorithm (adapted from `kde2d`). The spatial resolution of the evaluation grid is governed by the **Bins Level ($2^N$)** parameter:
 
-Given a dataset of $N$ unit normal vectors $\{\mathbf{n}_1, \mathbf{n}_2, \dots, \mathbf{n}_N\}$, the probability density $\hat{f}(\mathbf{x})$ at any evaluation unit vector $\mathbf{x} \in S^2$ is defined as:
+* **Grid Size:** The parameter $N$ defines a grid of $2^N \times 2^N$ evaluation cells across the orientation space.
+* **Standard Resolution ($N = 6$):** A default value of $6$ generates a $64 \times 64$ grid ($4096$ bins), balancing computational speed and resolution.
+* **Lower Resolution ($N = 5$):** Generates a $32 \times 32$ grid ($1024$ bins). Useful for smoothing noisy datasets or ignoring minor angular variations between closely spaced plane orientations.
+* **Higher Resolution ($N = 7 \text{ or } 8$):** Generates $128 \times 128$ ($16384$ bins) or $256 \times 256$ ($65536$ bins) grids. Crucial when high precision is needed to separate two distinct, very close joint set peaks on the stereogram.
 
-$$\hat{f}(\mathbf{x}) = \frac{1}{N C(\kappa)} \sum_{i=1}^{N} \exp\left( \kappa \cdot (\mathbf{n}_i \cdot \mathbf{x}) \right)$$
+---
 
-Where:
-* $\mathbf{n}_i \cdot \mathbf{x}$ is the cosine of the angular distance between normal vector $i$ and evaluation point $\mathbf{x}$.
-* $\kappa \ge 0$ is the **concentration parameter** (inversely proportional to kernel bandwidth $\sigma^2$).
-* $C(\kappa)$ is the normalization constant defined as:
+### 1.4 Automatic Peak Detection & Angular Filtering
 
-$$C(\kappa) = \frac{4\pi \sinh(\kappa)}{\kappa}$$
+Once density is computed across the evaluation grid, principal poles are extracted using a greedy angular exclusion algorithm:
 
-#### Peak Finding & Local Maxima
-Density contours are evaluated over a regular spherical grid. Local maxima are identified by detecting grid nodes whose density $\hat{f}(\mathbf{x})$ exceeds all adjacent nodes within a spherical search radius and surpasses a user-defined minimum threshold ($D_{\text{threshold}}$).
+1. **Local Maxima Extraction:** All density peaks (local maxima) across the grid are identified and sorted in descending order of density value.
+2. **First Set Peak ($J_1$):** The global peak with the highest density is automatically assigned as the first principal pole ($J_1$).
+3. **Iterative Angular Evaluation:** The algorithm evaluates candidate peaks in order of decreasing density:
+   * The acute angle $\theta$ between the candidate peak normal vector and **all previously accepted principal poles** ($J_1, J_2, \dots$) is calculated.
+   * **Acceptance Condition:** If $\theta \ge \theta_{\text{threshold}}$ (**Min Separ. Angle**, default $20^\circ$–$30^\circ$), the candidate peak is accepted as a new principal pole ($J_k$).
+   * **Rejection Condition:** If $\theta < \theta_{\text{threshold}}$, the candidate peak is rejected as belonging to an already identified discontinuity set peak.
+4. **Stopping Criterion:** The process continues until no candidates remain or the user-defined **Maximum Poles ($n$)** limit is reached.
 
 ---
 
 ## 2. Interactive GUI Workflow in DSEpy
 
-The identification and refinement of principal poles take place in the **1. Principal poles** tab.
+Principal pole identification takes place in the **1. Principal poles** tab.
 
-<img width="1615" height="1219" alt="fig1_stereonet_interface" src="https://github.com/user-attachments/assets/3ee778b9-794a-4388-9f63-e3e48b7861e1" />
-*DSEpy Stage 1 Interface: Stereonet visualisation with spherical KDE contours and Principal Poles Summary panel.*
+<img src="https://github.com/user-attachments/assets/b645e874-b11c-43dd-b2bd-40239f1396f3" alt="fig1_stereonet_interface" width="100%" />
+*DSEpy Stage 1 Interface: Stereonet visualisation with density contours and Principal Poles Summary panel.*
 
 ### Step-by-Step Procedure
 
-1. **Select Projection & Display Options:**
-   * Choose between **Equal Area (Schmidt)** or **Equal Angle (Wulff)**.
-   * Toggle pole visibility, density contour overlays, or color-coded pole representations.
-2. **Compute Spherical Density:**
-   * Click **Calculate Density** to execute the spherical vMF KDE across the orientation dataset.
-3. **Automatic Pole Identification:**
-   * Click **Find Principal Poles** to automatically extract peak density centers. The extracted poles are listed in the **Principal Poles Summary** table.
-4. **Manual Editing and Refinement:**
-   Geologists can manually refine automatic detections using the summary panel controls:
-   * **Add Pole:** Manually enter Dip Direction ($\alpha$) and Dip ($\beta$) for known field sets missed by automated peaks.
-   * **Delete Pole:** Remove noise artifacts or secondary peaks.
-   * **Reorder / Color Assignment:** Reorder family indices (DS1, DS2, DS3...) and customize visual set colors.
-5. **Pairwise Angle Matrix Inspection:**
-   Inspect inter-set geometry in the **Pairwise Angles** panel to verify angular independence between sets.
+1. **Configure Projection & Resolution Parameters:**
+   * Select the desired projection: **Equal-area**, **Equal-angle**, or **Equal-proportion**.
+   * Adjust **Bins Level ($2^N$)** according to point cloud noise and density requirements.
+   * Set **Min Separ. Angle (deg)** ($\theta_{\text{threshold}}$) and **Maximum Poles ($n$)**.
+2. **Automatic Peak Extraction:**
+   * DSEpy automatically evaluates the orientation space and populates the **Principal Poles Summary** table with identified sets ($J_1, J_2, \dots$).
+   * The table displays Dip Direction, Dip, relative Density (%), Fisher concentration ($K$), and total assigned points ($N$).
+3. **Manual Editing and Refinement:**
+   Geologists can refine automatic detections using the lower control buttons:
+   * **Add Custom Pole:** Input manual Dip Direction ($\alpha$) and Dip ($\beta$) values to insert field-verified sets.
+   * **Delete Pole:** Remove noise or non-systematic peaks.
+   * **Reorder Sets:** Rearrange set indices ($J_1, J_2, \dots$).
+4. **Pairwise Angle Inspection:**
+   Switch to the **Pairwise angles** tab to evaluate inter-set geometry.
 
 ---
 
@@ -90,11 +100,10 @@ The acute angular distance $\theta_{ij} \in [0^\circ, 90^\circ]$ between the mea
 
 $$\theta_{ij} = \arccos\left( |\mathbf{n}_i \cdot \mathbf{n}_j| \right) \cdot \frac{180^\circ}{\pi}$$
 
-
-<img width="1615" height="1219" alt="fig3_pairwise_angles" src="https://github.com/user-attachments/assets/666b403f-1b3f-4ec6-9661-a3392e35536a" />
+<img src="https://github.com/user-attachments/assets/666b403f-1b3f-4ec6-9661-a3392e35536a" alt="fig3_pairwise_angles" width="100%" />
 *Pairwise Angles Table showing inter-set angular distances ($\theta_{ij}$) in degrees.*
 
-* **Geotechnical Significance:** Helps identify orthogonal joint systems ($\theta_{ij} \approx 90^\circ$), conjugate joint pairs ($\theta_{ij} \approx 60^\circ$), or sub-parallel redundant sets ($\theta_{ij} < 15^\circ$) that should be merged.
+* **Geotechnical Significance:** Identifies orthogonal joint systems ($\theta_{ij} \approx 90^\circ$), conjugate joint sets ($\theta_{ij} \approx 60^\circ$), or redundant sub-parallel sets ($\theta_{ij} < 15^\circ$) that should be merged before classification.
 
 ---
 
@@ -102,11 +111,12 @@ $$\theta_{ij} = \arccos\left( |\mathbf{n}_i \cdot \mathbf{n}_j| \right) \cdot \f
 
 | Parameter | Recommended Value | Description |
 | :--- | :--- | :--- |
-| **Projection Type** | `Equal Area (Schmidt)` | Target projection model for stereonet rendering and density calculation. |
-| **Grid Resolution** | `1.0°` – `2.0°` | Angular spacing of evaluation grid on $S^2$ for density contours. |
-| **KDE Concentration ($\kappa$)** | `20` – `50` | Controls kernel smoothing. Higher $\kappa$ sharpens narrow peaks; lower $\kappa$ merges adjacent peaks. |
-| **Density Threshold (%)** | `5%` – `10%` | Minimum relative density required to acknowledge a local peak as a valid principal pole. |
-| **Maximum Poles** | `5` – `8` | Upper limit for automatically detected principal discontinuity sets. |
+| **Projection** | `Equal-area` | Method used to project 3D normals onto the 2D stereogram (`Equal-area`, `Equal-angle`, or `Equal-proportion`). |
+| **Bins Level ($2^N$)** | `6` ($64 \times 64$) | Grid resolution exponent for 2D KDE. Use `5` to smooth noisy data or `7`–`8` to separate very close sets. |
+| **Min Separ. Angle (deg)** | `20.0°` – `30.0°` | Minimum angular distance ($\theta_{\text{threshold}}$) required between distinct principal pole peaks. |
+| **Maximum Poles (n)** | `5` – `7` | Maximum number of principal poles ($J_k$) extracted automatically. |
+| **Density Style** | `Corbes de nivell` | Display mode for continuous density distribution (e.g., Contour lines / Filled contours). |
+| **Show stereonet labels** | `Checked` | Toggles orientation degree labels on the stereogram perimeter and grid. |
 
 ---
 
