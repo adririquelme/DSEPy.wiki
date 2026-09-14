@@ -1,30 +1,30 @@
 # Point Cloud Discontinuity Set Classification
 
-The **Set Classification** module in DSEpy partitions the 3D point cloud into individual Discontinuity Sets (DS) based on the angular proximity between each point's surface normal vector $\mathbf{n}_i$ and the mean normal vectors of the identified principal poles ($\mathbf{p}_1, \mathbf{p}_2, \dots, \mathbf{p}_K$).
+The **Set Classification** module in DSEpy partitions the 3D point cloud into individual Discontinuity Sets (DS) based on the angular proximity between each point's surface normal vector <b>n</b><sub><i>i</i></sub> and the mean normal vectors of the identified principal poles (<b>p</b><sub>1</sub>, <b>p</b><sub>2</sub>, ..., <b>p</b><sub><i>K</i></sub>).
 
 ---
 
 ## 1. Theoretical Background
 
 ### 1.1 Angular Proximity Distance
-For every point $i$ in the point cloud with unit normal vector $\mathbf{n}_i = (N_x, N_y, N_z)$, DSEpy evaluates the acute 3D angle $\theta_{i,k} \in [0^\circ, 90^\circ]$ against each principal set pole $\mathbf{p}_k$ ($k = 1, 2, \dots, K$):
+For every point <i>i</i> in the point cloud with unit normal vector <b>n</b><sub><i>i</i></sub> = (<i>N<sub>x</sub></i>, <i>N<sub>y</sub></i>, <i>N<sub>z</sub></i>), DSEpy evaluates the acute 3D angle <i>θ</i><sub><i>i,k</i></sub> ∈ [0°, 90°] against each principal set pole <b>p</b><sub><i>k</i></sub> (<i>k</i> = 1, 2, ..., <i>K</i>):
 
 $$\theta_{i,k} = \arccos\left( |\mathbf{n}_i \cdot \mathbf{p}_k| \right) \cdot \frac{180^\circ}{\pi}$$
 
 Where:
-* $\mathbf{n}_i \cdot \mathbf{p}_k$ represents the dot product between the point normal vector $\mathbf{n}_i$ and the $k$-th set mean pole vector $\mathbf{p}_k$.
-* Absolute value $|\cdot|$ accounts for normal vector orientation invariance in planar geometry.
+* <b>n</b><sub><i>i</i></sub> · <b>p</b><sub><i>k</i></sub> represents the dot product between the point normal vector <b>n</b><sub><i>i</i></sub> and the <i>k</i>-th set mean pole vector <b>p</b><sub><i>k</i></sub>.
+* Absolute value |·| accounts for normal vector orientation invariance in planar geometry.
 
 ---
 
 ### 1.2 Point Assignment Rule & Unclassified Thresholding
-A point $i$ is assigned to the principal pole set $k^*$ that minimizes the angular distance, provided the minimum angle does not exceed the user-defined maximum angular tolerance threshold ($\theta_{\text{threshold}}$):
+A point <i>i</i> is assigned to the principal pole set <i>k</i><sup>*</sup> that minimizes the angular distance, provided the minimum angle does not exceed the user-defined maximum angular tolerance threshold (<i>θ</i><sub>threshold</sub>):
 
 $$k^* = \arg\min_{k \in \{1, \dots, K\}} \theta_{i,k} \quad \text{subject to} \quad \theta_{i,k^*} \le \theta_{\text{threshold}}$$
 
 #### Classification Outcomes:
-* **Assigned Point ($k^* \in \{1, 2, \dots, K\}$):** The point belongs to Discontinuity Set $J_{k^*}$.
-* **Unclassified Point ($k^* = 0$):** If $\theta_{i,k^*} > \theta_{\text{threshold}}$ for all principal poles, the point exceeds the maximum allowable orientation dispersion. It is flagged as unclassified background noise and assigned the scalar value `0`.
+* **Assigned Point** (<i>k</i><sup>*</sup> ∈ {1, 2, ..., <i>K</i>}): The point belongs to Discontinuity Set <i>J</i><sub><i>k</i><sup>*</sup></sub>.
+* **Unclassified Point** (<i>k</i><sup>*</sup> = 0): If <i>θ</i><sub><i>i,k</i><sup>*</sup></sub> > <i>θ</i><sub>threshold</sub> for all principal poles, the point exceeds the maximum allowable orientation dispersion. It is flagged as unclassified background noise and assigned the scalar value `0`.
 
 ---
 
@@ -52,13 +52,13 @@ Classification is executed within the **2. DS classification** tab.
 
 ### Step-by-Step Procedure
 
-1. **Set Angular Threshold ($\theta_{\text{threshold}}$):**
-   * Adjust the maximum allowed angle ($\theta_{\text{threshold}}$, typically between $15^\circ$ and $30^\circ$).
+1. **Set Angular Threshold (<i>θ</i><sub>threshold</sub>):**
+   * Adjust the maximum allowed angle (<i>θ</i><sub>threshold</sub>, typically between 15° and 30°).
    * A smaller angle produces tighter, highly specific set clusters but leaves more points as unclassified (`0`). A larger angle includes more points but risks assigning noisy or transitional surfaces.
 2. **Execute Classification:**
    * Click **Classify Point Cloud**. DSEpy computes the angular distances for all points and transfers the resulting scalar field directly to CloudCompare.
 3. **Inspect Set Distribution Summary:**
-   * Review the classification summary table in DSEpy showing the percentage and total count of points assigned to each discontinuity set ($J_1, J_2, \dots, J_K$) as well as unclassified points (`0`).
+   * Review the classification summary table in DSEpy showing the percentage and total count of points assigned to each discontinuity set (<i>J</i><sub>1</sub>, <i>J</i><sub>2</sub>, ..., <i>J</i><sub><i>K</i></sub>) as well as unclassified points (`0`).
 
 ---
 
@@ -68,13 +68,13 @@ Classification is executed within the **2. DS classification** tab.
 In addition to 3D cloud rendering, DSEpy provides a dedicated **Poles by Family** stereogram plot. This visual diagnostic tool renders all point cloud poles color-coded according to their assigned discontinuity set family:
 
 <img src="https://github.com/user-attachments/assets/be3832d6-2f31-404e-a22e-7b0be9c83b97" alt="Figure_4_polesbyfamily" width="100%" />
-*Stereogram plot showing point cloud poles color-coded by assigned discontinuity family ($J_1, J_2, J_3$) with unclassified points in grey and mean principal poles marked in yellow.*
+*Stereogram plot showing point cloud poles color-coded by assigned discontinuity family (J1, J2, J3) with unclassified points in grey and mean principal poles marked in yellow.*
 
 #### Diagnostic Advantages:
-* **Cluster Dispersion Verification:** Allows immediate evaluation of orientation spread for each joint set (e.g., $J_1$ in blue, $J_2$ in orange, $J_3$ in green).
-* **Unclassified Point Inspection:** Unclassified points ($k^* = 0$, grey points) are clearly visible outside the set boundaries or scattered randomly across the grid.
-* **Overlapping Boundary Identification:** Helps detect if the angular threshold ($\theta_{\text{threshold}}$) is too large, causing adjacent joint family clusters to touch or overlap.
-* **Principal Pole Alignment:** Mean principal poles are highlighted as yellow labelled markers ($J_1, J_2, J_3$) at the centroid of each assigned cluster.
+* **Cluster Dispersion Verification:** Allows immediate evaluation of orientation spread for each joint set (e.g., <i>J</i><sub>1</sub> in blue, <i>J</i><sub>2</sub> in orange, <i>J</i><sub>3</sub> in green).
+* **Unclassified Point Inspection:** Unclassified points (<i>k</i><sup>*</sup> = 0, grey points) are clearly visible outside the set boundaries or scattered randomly across the grid.
+* **Overlapping Boundary Identification:** Helps detect if the angular threshold (<i>θ</i><sub>threshold</sub>) is too large, causing adjacent joint family clusters to touch or overlap.
+* **Principal Pole Alignment:** Mean principal poles are highlighted as yellow labelled markers (<i>J</i><sub>1</sub>, <i>J</i><sub>2</sub>, <i>J</i><sub>3</sub>) at the centroid of each assigned cluster.
 
 ---
 
@@ -95,7 +95,7 @@ Unclassified points (value `0`) represent non-systematic jointing, blast damage,
 2. Go to **Edit** $\rightarrow$ **Scalar Fields** $\rightarrow$ **Filter by Value**.
 3. Set parameter ranges:
    * **Min:** `1` (excludes unclassified points with value `0`).
-   * **Max:** Set to the highest family index ($K$).
+   * **Max:** Set to the highest family index (<i>K</i>).
 4. Click **OK**. CloudCompare creates a new child point cloud containing only classified discontinuity sets.
 
 <img src="https://github.com/user-attachments/assets/45278cc1-02af-4a68-98ad-4ced4bd254a6" alt="fig3_cc_filter_by_value" width="100%" />
@@ -107,7 +107,7 @@ Unclassified points (value `0`) represent non-systematic jointing, blast damage,
 
 If visual inspection in the **Poles by Family** stereonet or CloudCompare reveals misassigned joint planes or poorly defined set boundaries:
 
-1. **Return to DSEpy:** Adjust the angular threshold ($\theta_{\text{threshold}}$) or switch back to tab **1. Principal poles** to refine, add, or delete principal pole orientations.
+1. **Return to DSEpy:** Adjust the angular threshold (<i>θ</i><sub>threshold</sub>) or switch back to tab **1. Principal poles** to refine, add, or delete principal pole orientations.
 2. **Re-run Classification:** Click **Classify Point Cloud** again.
 3. **Automatic Overwriting:** DSEpy automatically updates and overwrites the scalar field on the active CloudCompare point cloud without requiring manual deletion of previous results.
 
@@ -117,10 +117,10 @@ If visual inspection in the **Poles by Family** stereonet or CloudCompare reveal
 
 | Parameter | Recommended Value | Description |
 | :--- | :--- | :--- |
-| **Angular Threshold ($\theta_{\text{threshold}}$)** | `15.0°` – `30.0°` | Maximum angular tolerance between a point normal vector $\mathbf{n}_i$ and the mean set pole vector $\mathbf{p}_k$. |
+| **Angular Threshold (<i>θ</i><sub>threshold</sub>)** | `15.0°` – `30.0°` | Maximum angular tolerance between a point normal vector <b>n</b><sub><i>i</i></sub> and the mean set pole vector <b>p</b><sub><i>k</i></sub>. |
 | **Scalar Field Name** | `DS_family` | Name assigned to the newly created scalar field attached to the CloudCompare point cloud entity. |
-| **Poles Visualisation** | `Poles by Family` | Stereogram rendering mode where individual poles are color-coded according to assigned discontinuity set ID ($J_1 \dots J_K$). |
-| **Color Ramp** | `Banded / Custom` | Discrete color scheme used to visually differentiate joint sets $J_1 \dots J_K$. |
+| **Poles Visualisation** | `Poles by Family` | Stereogram rendering mode where individual poles are color-coded according to assigned discontinuity set ID (<i>J</i><sub>1</sub> ... <i>J</i><sub><i>K</i></sub>). |
+| **Color Ramp** | `Banded / Custom` | Discrete color scheme used to visually differentiate joint sets <i>J</i><sub>1</sub> ... <i>J</i><sub><i>K</i></sub>. |
 
 ---
 
