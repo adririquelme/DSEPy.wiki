@@ -62,7 +62,7 @@ Density contours are evaluated over a regular spherical grid. Local maxima are i
 
 The identification and refinement of principal poles take place in the **1. Principal poles** tab.
 
-![stereonet-interface](fig1_stereonet_interface.png)
+<img width="1629" height="1120" alt="fig1_stereonet_interface" src="https://github.com/user-attachments/assets/5f1ddf02-0896-413d-8c0b-7352e0ad00a2" />
 *DSEpy Stage 1 Interface: Stereonet visualisation with spherical KDE contours and Principal Poles Summary panel.*
 
 ### Step-by-Step Procedure
