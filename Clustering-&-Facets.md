@@ -38,8 +38,7 @@ Where (<i>x</i><sub>0</sub>, <i>y</i><sub>0</sub>, <i>z</i><sub>0</sub>) is the 
 Spatial clustering and plane fitting are executed within the **3. Spatial clustering and plane fitting** tab.
 
 
-
-<img src="https://github.com/user-attachments/assets/REPLACE_WITH_FIG01_HASH" alt="DSEpy Stage 3 Interface" width="100%" />
+<img src="https://github.com/user-attachments/assets/24ad2985-1fb4-4e78-a965-755b1e80f4f2" width="100%" />
 *DSEpy Stage 3 Interface: Spatial clustering parameters (left) and Cluster Planes Summary table (right).*
 
 ---
