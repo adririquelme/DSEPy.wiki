@@ -3,8 +3,7 @@
 The calculation of **normal set spacing** in 3D point clouds determines the orthogonal distance between adjacent discontinuity planes within the same joint set. To accurately represent rock mass geometry, **DSEpy** implements two distinct geometric hypotheses.
 
 ![Normal Set Spacing Hypotheses](https://ars.els-cdn.com/content/image/1-s2.0-S0013795215002045-gr1.jpg)
-
-*Figure 1: Conceptual representation of normal set spacing models: (a) Persistent planes along a virtual scanline; (b) Non-persistent planes using nearest 3D cluster neighbors (Source: Riquelme et al.).*
+*Figure 1: Conceptual representation of normal set spacing models: (a) Persistent planes along a virtual scanline; (b) Non-persistent planes using nearest 3D cluster neighbors (Source: Riquelme et al., 2015).*
 
 ---
 
@@ -28,7 +27,7 @@ The calculation of **normal set spacing** in 3D point clouds determines the orth
 
 The **Normal Spacing** window allows users to configure calculation thresholds and execution parameters for both hypotheses.
 
-<img width="696" height="442" alt="fig01" src="https://github.com/user-attachments/assets/e562bacd-a97f-4e43-a5ed-cf245907d045" />
+![DSEpy Normal Spacing configuration window](https://github.com/user-attachments/assets/e562bacd-a97f-4e43-a5ed-cf245907d045)
 *Figure 2: DSEpy Normal Spacing configuration window.*
 
 | Parameter | Description |
@@ -46,7 +45,7 @@ The **Normal Spacing** window allows users to configure calculation thresholds a
 
 Upon execution, **DSEpy** generates both graphical density plots and detailed data tables comparing both hypotheses.
 
-<img width="2147" height="1503" alt="fig02" src="https://github.com/user-attachments/assets/50b12812-1c8f-4163-a960-5e19a61b21a4" />
+![Multi-set KDE spacing distributions and tabular output table](https://github.com/user-attachments/assets/50b12812-1c8f-4163-a960-5e19a61b21a4)
 *Figure 3: Multi-set KDE spacing distributions and tabular output table.*
 
 ### A. Graphical Output ("Normal Spacing by Family")
@@ -66,3 +65,10 @@ The accompanying interactive table provides cluster-by-cluster connectivity data
 * **Source planar / Related planar**: Plane IDs associated with each cluster.
 * **Spacing**: Calculated orthogonal normal spacing between the cluster pair (in meters).
 * **D source / D related**: Spatial offset parameters ($D$) along the normal vector for the respective planes.
+
+---
+
+## 📚 References
+
+* **Riquelme, A. J., Abellán, A., & Tomás, R. (2015).** Discontinuity spacing analysis in rock masses using 3D point clouds. *Engineering Geology*, 195, 185–195. https://doi.org/10.1016/j.enggeo.2015.06.009
+* **Priest, S. D., & Hudson, J. A. (1976).** Discontinuity spacings in rock. *International Journal of Rock Mechanics and Mining Sciences & Geomechanics Abstracts*, 13(5), 135–148. https://doi.org/10.1016/0148-9062(76)90818-4
