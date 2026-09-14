@@ -21,7 +21,8 @@ Where:
 
 Once coplanar clusters within a set are merged, a rigid spatial transformation is performed using a rotation matrix $R(\beta, \alpha)$ aligned with the dip ($\beta$) and dip direction ($\alpha$) of the discontinuity set.
 
-![Geometric Scheme for Persistence Determination](persistencia_equema_2.pdf)
+[persistencia_equema.pdf](https://github.com/user-attachments/files/32193520/persistencia_equema.pdf)
+
 *Figure 1: Geometric scheme illustrating the global coordinate system $(X, Y, Z)$, local coordinate system $(O'X'Y'Z')$, coplanar cluster projections (Cluster 1, Cluster 2, Cluster 3), and the resulting Convex Hull polygon.*
 
 * **Local Coordinate System ($O'X'Y'Z'$)** [1]:
@@ -54,7 +55,9 @@ Total surface area enclosed by the coplanar Convex Hull.
 
 The persistence calculation module provides an interactive interface for setting operational parameters and visualizing statistical distributions across joint sets.
 
-![Persistence Module GUI](fig01_4.png)
+
+<img width="575" height="332" alt="fig01" src="https://github.com/user-attachments/assets/1592ea12-0d4d-4da6-9b86-6f46c7df587e" />
+
 *Figure 2: Graphical User Interface for the Persistence calculation tool.*
 
 * **GUI Configuration Parameters** (Figure 2):
@@ -63,7 +66,9 @@ The persistence calculation module provides an interactive interface for setting
   * **Export results to files**: Checkbox to export raw numeric data and topological cluster relationships to external output files.
   * **Calculate**: Triggers the coplanarity evaluation, coordinate rotation, Convex Hull fitting, and parameter extraction routines.
 
-![Persistence Distribution Histograms](fig02_3.png)
+
+<img width="1823" height="1503" alt="fig02" src="https://github.com/user-attachments/assets/93600865-11aa-4bad-ab51-1691444a9a3c" />
+
 *Figure 3: Discontinuity persistence distribution histograms grouped by family.*
 
 * **Statistical Output and Visualization** (Figure 3):
