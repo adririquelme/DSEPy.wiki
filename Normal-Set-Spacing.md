@@ -29,6 +29,7 @@ The calculation of **normal set spacing** in 3D point clouds determines the orth
 The **Normal Spacing** window allows users to configure calculation thresholds and execution parameters for both hypotheses.
 
 ![DSEpy Normal Spacing configuration window](https://github.com/user-attachments/assets/e562bacd-a97f-4e43-a5ed-cf245907d045)
+
 *Figure 2: DSEpy Normal Spacing configuration window.*
 
 | Parameter | Description |
