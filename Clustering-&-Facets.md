@@ -140,8 +140,8 @@ When executed, DSEpy automatically organizes the generated facets into structure
 | **K-th Neighbor ($K$)** | `4` | Neighbor count used to calculate local point distance graphs. |
 | **Sigma Multiplier ($k_{\text{sigma}}$)** | `2.0` | Multiplier for determining DBSCAN spatial search radius $\epsilon$. |
 | **DBSCAN MinPts** | `4` | Minimum points required to establish a dense cluster core. |
-| **Minimum Cluster Size** | `100` | Minimum point threshold for a valid cluster facet. Clusters below are discarded as noise. |
-| **Coplanarity Merge** | `1.5` | Tolerance threshold (in standard deviations) to merge coplanar patches into a single joint plane. |
+| **Minimum Cluster Size** | `100` | Minimum point threshold for a valid cluster facet. Clusters below are discarded as spatial noise. |
+| **Coplanarity Merge** | `0.0` initially <br> `1.0` – `2.0` (refinement) | Tolerance multiplier ($k_{\text{sigmas}}$) to merge coplanar patches. Set to `0.0` first for visual inspection; use caution when angular dispersion ($\sigma$) is high to avoid over-merging parallel planes. |
 | **Fix Orientation** | `Checked` | Forces cluster plane normals to equal the principal set pole orientation vector. |
 | **Sort Clusters by** | `Position (D)` or `Size` | Ordering logic used for assigning `Cluster id` values and color ramps. |
 | **Facet Shape** | `Disk / Convex` | Geometry type used to reconstruct planar 3D facets for exported joint sets. |
