@@ -1,30 +1,43 @@
 # Welcome to the DSEpy Wiki
 
-**DSEpy** is a Python-based plugin for **CloudCompare** designed for semi-automatic rock mass discontinuity analysis on 3D point clouds.
+**DSEpy** is an open-source Python plugin for **CloudCompare** designed for semi-automatic rock mass discontinuity set extraction, spacing analysis, persistence estimation, and 3D facet generation from point clouds.
 
 ---
 
-## 🚀 Quick Links
+## 🚀 Quick Links & Navigation
+
 * 📥 **[Download Latest Release](https://github.com/adririquelme/DSEpy/releases)**
 * 📦 **[Main Repository Page](https://github.com/adririquelme/DSEpy)**
-* ⚙️ **[[Installation-Guide|Step-by-step Installation]]**
+* ⚙️ **[Installation Guide](Installation-Guide)**
+
+### 📚 Core Documentation Modules
+* 🎨 **[Normal Colour Optimisation](Normal-Colour-Optimisation)**
+* 📈 **[Stereonet & Principal Poles](Stereonet-and-Principal-Poles)**
+* 🏷️ **[Set Classification](Set-Classification)**
+* 🧩 **[Clustering & Facets](Clustering-and-Facets)**
+* 📏 **[Normal Set Spacing](Normal-Set-Spacing)**
+* 📐 **[Discontinuity Persistence](Discontinuity-Persistence)**
 
 ---
 
 ## 🛠️ Main Features Overview
 
-1. **Chromatic Color Optimization:** Color-code normal vectors using advanced color spaces (HSV, CIELAB, OKLCH, etc.).
-2. **Interactive Stereonets:** Calculate spherical density plots and automatically locate principal poles.
-3. **Point Cloud Classification:** Group 3D points by discontinuity set orientations.
-4. **Cluster Analysis & Facets:** Calculate true spacing, persistence, Fisher statistics, and extract individual 3D facet meshes.
+1. **Normal Vector Coloration:** Color-code normal vectors using advanced color spaces (HSV, CIELAB, OKLCH, HSLuv) for visual orientation analysis.
+2. **Interactive Stereonets:** Spherical density estimation and automated principal pole identification.
+3. **Point Cloud Classification:** Orientation-based normal classification into structural discontinuity sets.
+4. **Spatial Analysis & Metrics:** Coplanarity evaluation, normal/apparent spacing computation, persistence estimation, and 3D mesh facet extraction.
 
 ---
 
 ## 👥 Authors & Academic Citation
 
 Developed at **Universidad de Alicante** by:
-* **Adrián Riquelme Guill**
-* **Roberto Tomás Jover**
-* **Antonio Abellán Fernández**
+* **Adrián Riquelme**
+* **Roberto Tomás**
+* **Antonio Abellán**
 
-For citations and academic use, refer to the [`CITATION.cff`](https://github.com/adririquelme/DSEpy/blob/main/CITATION.cff) file.
+If you use **DSEpy** in academic research or technical reporting, please cite the foundational methodology paper:
+
+> **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass joints recognition from 3D point clouds*. Computers & Geosciences, 68, 38–52. [https://doi.org/10.1016/j.cageo.2014.03.014](https://doi.org/10.1016/j.cageo.2014.03.014)
+
+For software-specific citation formats (BibTeX, RIS), refer to the [`CITATION.cff`](https://github.com/adririquelme/DSEpy/blob/main/CITATION.cff) file in the main repository.
