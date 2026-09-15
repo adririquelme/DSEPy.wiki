@@ -1,13 +1,15 @@
 # Spatial Clustering & Facet Extraction
 
-The **Spatial Clustering** module in DSEpy partitions the classified point cloud families into individual 3D structural discontinuity planes (facets). While Stage 2 groups points into orientation families based on normal vector proximity, Stage 3 performs spatial segmentation to isolate individual physical joint surfaces exposed on the 3D rock mass.
+The **Spatial Clustering** module in DSEpy partitions the classified point cloud families into individual 3D structural discontinuity planes (facets) [1, 2]. While Stage 2 groups points into orientation families based on normal vector proximity, Stage 3 performs spatial segmentation to isolate individual physical joint surfaces exposed on the 3D rock mass.
+
+> **Workflow Note:** Once clustering is completed and inspected, you can either return to **Stereonet & Poles** if the principal pole identification or classification requires refinement, or proceed directly to calculate **Normal Set Spacing** and/or **Discontinuity Persistence**.
 
 ---
 
 ## 1. Theoretical Background
 
 ### 1.1 Density-Based Spatial Clustering (DBSCAN)
-Point clouds obtained from photogrammetry or LiDAR represent physical rock mass exposures where individual joint surfaces are spatially separated. To group coplanar points belonging to the same orientation family into distinct physical planes, DSEpy uses **DBSCAN** (Density-Based Spatial Clustering of Applications with Noise). 
+Point clouds obtained from photogrammetry or LiDAR represent physical rock mass exposures where individual joint surfaces are spatially separated. To group coplanar points belonging to the same orientation family into distinct physical planes, DSEpy uses **DBSCAN** (Density-Based Spatial Clustering of Applications with Noise) [1]. 
 
 DBSCAN is ideal for 3D geostructural analysis because:
 * It does not require pre-specifying the number of clusters.
@@ -19,17 +21,17 @@ Although DBSCAN is the default density-based clustering algorithm in DSEpy, the 
 ---
 
 ### 1.2 3D Plane Equation Fitting
-Once points are grouped into a spatial cluster <i>c</i>, a 3D plane equation is fitted to represent the discontinuity surface geometry:
+Once points are grouped into a spatial cluster $c$, a 3D plane equation is fitted to represent the discontinuity surface geometry [1]:
 
 $$Ax + By + Cz + D = 0$$
 
 Where:
-* <b>n</b> = (<i>A</i>, <i>B</i>, <i>C</i>) is the unit normal vector of the fitted plane.
-* <i>D</i> is the signed orthogonal distance from the origin (0, 0, 0) to the plane:
+* $\mathbf{n} = (A, B, C)$ is the unit normal vector of the fitted plane.
+* $D$ is the signed orthogonal distance from the origin $(0, 0, 0)$ to the plane:
 
 $$D = -(A \cdot x_0 + B \cdot y_0 + C \cdot z_0)$$
 
-Where (<i>x</i><sub>0</sub>, <i>y</i><sub>0</sub>, <i>z</i><sub>0</sub>) is the centroid of the cluster point set.
+Where $(x_0, y_0, z_0)$ is the centroid of the cluster point set.
 
 ---
 
@@ -37,29 +39,28 @@ Where (<i>x</i><sub>0</sub>, <i>y</i><sub>0</sub>, <i>z</i><sub>0</sub>) is the 
 
 Spatial clustering and plane fitting are executed within the **3. Spatial clustering and plane fitting** tab.
 
-
-<img src="https://github.com/user-attachments/assets/24ad2985-1fb4-4e78-a965-755b1e80f4f2" width="100%" />
+![DSEpy Stage 3 Interface](https://github.com/user-attachments/assets/24ad2985-1fb4-4e78-a965-755b1e80f4f2)
 *DSEpy Stage 3 Interface: Spatial clustering parameters (left) and Cluster Planes Summary table (right).*
 
 ---
 
 ### 2.1 DBSCAN Clustering Parameters
 
-* **K-th Neighbor (<i>K</i>) [Recommended: `4`]:** Specifies the <i>k</i>-nearest neighbor used to construct the distance distribution graph for automated neighborhood scale estimation.
-* **Sigma Multiplier (<i>k</i><sub>sigma</sub>) [Recommended: `2.0`]:** Multiplier applied to the standard deviation of local point distances to compute the search radius parameter (<i>ε</i>) for DBSCAN. A value of `2.0` covers ~95% of local spatial dispersion.
-* **DBSCAN MinPts [Recommended: `4`]:** Minimum number of neighboring points required within radius <i>ε</i> to form a core dense region.
+* **K-th Neighbor ($K$) [Recommended: `4`]:** Specifies the $k$-nearest neighbor used to construct the distance distribution graph for automated neighborhood scale estimation.
+* **Sigma Multiplier ($k_{\text{sigma}}$) [Recommended: `2.0`]:** Multiplier applied to the standard deviation of local point distances to compute the search radius parameter ($\epsilon$) for DBSCAN. A value of `2.0` covers ~95% of local spatial dispersion.
+* **DBSCAN MinPts [Recommended: `4`]:** Minimum number of neighboring points required within radius $\epsilon$ to form a core dense region.
 * **Minimum Cluster Size (ppcluster) [Recommended: `100`]:** Minimum threshold of points required for a cluster to be accepted as a valid structural plane. Clusters containing fewer points are discarded as spatial noise or small blast spalls.
 
 ---
 
 ### 2.2 Plane Calculation & Refinement Options
 
-* **Coplanarity Merge (<i>k</i><sub>sigmas</sub>) [Recommended: `1.5`]:** 
-  * **Concept:** In complex rock mass exposures, a single continuous joint plane may be fragmented into separate point clusters due to vegetation, rock fall, or partial occlusions. Coplanarity merge evaluates adjacent clusters within the same family and merges them if their fitted 3D plane equations lie within a spatial tolerance along the normal axis.
+* **Coplanarity Merge ($k_{\text{sigmas}}$) [Recommended: `1.5`]:** 
+  * **Concept:** In complex rock mass exposures, a single continuous joint plane may be fragmented into separate point clusters due to vegetation, rock fall, or partial occlusions. Coplanarity merge evaluates adjacent clusters within the same family and merges them if their fitted 3D plane equations lie within a spatial tolerance along the normal axis [1, 2].
   * **Engineering Importance:** Coplanarity merging is **critical for accurate Set Normal Spacing calculations** downstream. If fragmented patches of the same physical joint surface are treated as separate planes, the calculated discontinuity spacing will be artificially underestimated.
 * **Fix Orientation (use pole normal):**
-  * **Concept:** When enabled, this option forces all fitted cluster planes within Discontinuity Set <i>J</i><sub><i>k</i></sub> to adopt the exact unit normal vector (<i>A</i>, <i>B</i>, <i>C</i>) of the family's mean principal pole.
-  * **Engineering Importance:** Fixing the orientation locks the normal direction across all clusters of a family, isolating parameter <i>D</i> as the sole spatial variable representing parallel plane position. This ensures strict parallel alignment between joint facets during structural analysis.
+  * **Concept:** When enabled, this option forces all fitted cluster planes within Discontinuity Set $J_k$ to adopt the exact unit normal vector $(A, B, C)$ of the family's mean principal pole.
+  * **Engineering Importance:** Fixing the orientation locks the normal direction across all clusters of a family, isolating parameter $D$ as the sole spatial variable representing parallel plane position. This ensures strict parallel alignment between joint facets during structural analysis.
 
 ---
 
@@ -69,9 +70,9 @@ The **Sort Clusters by** dropdown defines the ordering criterion used to assign 
 
 * **Random:** Assigns cluster indices arbitrarily (a custom seed can be specified in *Random Seed* for reproducibility).
 * **Size:** Sorts clusters by total point count (Cluster 1 = largest surface area/point count).
-* **Position (<i>D</i> parameter):** Sorts clusters sequentially along the family's normal vector direction based on their orthogonal distance <i>D</i> from the origin.
+* **Position ($D$ parameter):** Sorts clusters sequentially along the family's normal vector direction based on their orthogonal distance $D$ from the origin.
 
-> **Validation Tip:** Cluster sorting determines the color assignment when viewing the `Cluster id` scalar field in CloudCompare. Sorting by **Position (<i>D</i>)** creates a smooth, rainbow gradient along the thickness of the rock mass, making it easy to visually verify parallel joint bedding and spacing.
+> **Validation Tip:** Cluster sorting determines the color assignment when viewing the `Cluster id` scalar field in CloudCompare. Sorting by **Position ($D$)** creates a smooth, rainbow gradient along the thickness of the rock mass, making it easy to visually verify parallel joint bedding and spacing.
 
 ---
 
@@ -79,7 +80,7 @@ The **Sort Clusters by** dropdown defines the ordering criterion used to assign 
 
 Upon clicking **Classify Point Cloud** / **Run Spatial Clustering**, DSEpy writes a new integer Scalar Field named `Cluster id` (or `cl`) directly to the active CloudCompare entity.
 
-<img src="https://github.com/user-attachments/assets/ea799427-8d05-41cf-a18c-27bab5ae00c7" width="100%"/>
+![3D Point Cloud in CloudCompare color-coded by Cluster id](https://github.com/user-attachments/assets/ea799427-8d05-41cf-a18c-27bab5ae00c7)
 *3D Point Cloud in CloudCompare color-coded by the Cluster id scalar field, displaying individual spatial joint facets.*
 
 ---
@@ -95,9 +96,9 @@ To facilitate detailed manual inspection of individual joint planes:
 
 ## 4. Facet Fitting & Geometric Shapes
 
-DSEpy can fit synthetic 3D geometric facet polygons to each isolated spatial cluster. These facets simplify point cloud geometry into clean 3D CAD/GIS surfaces suitable for slope stability modeling, block kinematic analysis, or fracture network generation.
+DSEpy can fit synthetic 3D geometric facet polygons to each isolated spatial cluster [1, 2]. These facets simplify point cloud geometry into clean 3D CAD/GIS surfaces suitable for slope stability modeling, block kinematic analysis, or fracture network generation.
 
-<img src="https://github.com/user-attachments/assets/e3804313-5399-4ccb-8958-a8f367046379" width="100%" alt="CloudCompare Facet Shapes Overlay"/>
+![CloudCompare Facet Shapes Overlay](https://github.com/user-attachments/assets/e3804313-5399-4ccb-8958-a8f367046379)
 *3D Disk facet shapes fitted to individual spatial clusters and exported directly into CloudCompare.*
 
 ---
@@ -119,8 +120,8 @@ When executed, DSEpy automatically organizes the generated facets into structure
 
 | Parameter | Recommended Value | Description |
 | :--- | :--- | :--- |
-| **K-th Neighbor (<i>K</i>)** | `4` | Neighbor count used to calculate local point distance graphs. |
-| **Sigma Multiplier (<i>k</i><sub>sigma</sub>)** | `2.0` | Multiplier for determining DBSCAN spatial search radius <i>ε</i>. |
+| **K-th Neighbor ($K$)** | `4` | Neighbor count used to calculate local point distance graphs. |
+| **Sigma Multiplier ($k_{\text{sigma}}$)** | `2.0` | Multiplier for determining DBSCAN spatial search radius $\epsilon$. |
 | **DBSCAN MinPts** | `4` | Minimum points required to establish a dense cluster core. |
 | **Minimum Cluster Size** | `100` | Minimum point threshold for a valid cluster facet. |
 | **Coplanarity Merge** | `1.5` | Tolerance threshold (in standard deviations) to merge coplanar patches into a single joint plane. |
@@ -131,5 +132,15 @@ When executed, DSEpy automatically organizes the generated facets into structure
 ---
 
 ## 🔗 Next Steps
-* Learn about Set Spacing and Persistence analysis in [[Spacing-&-Persistence]].
-* Return to Set Classification in [[Set-Classification]].
+
+Once spatial clustering is complete, evaluate the visual quality of the isolated facets:
+* **To refine set identification:** Return to [Stereonet & Poles](Stereonet-%26-Poles) to adjust principal pole orientations or classification thresholds.
+* **To compute geomechanical parameters:** Proceed directly to [Normal Set Spacing](Normal-Set-Spacing) and/or [Discontinuity Persistence](Persistence).
+* **Overview:** Review the entire process in [Workflow Overview](Workflow-Overview).
+
+---
+
+## References
+
+1. **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass joints recognition from 3D point clouds*. Computers & Geosciences, 68, 38–52. [https://doi.org/10.1016/j.cageo.2014.03.014](https://doi.org/10.1016/j.cageo.2014.03.014)
+2. **Riquelme, A.** (2015). *Desarrollo de métodos para la caracterización del macizo rocoso mediante nubes de puntos 3D* (Doctoral dissertation, Universidad de Alicante). RUA Repository: [https://rua.ua.es/entities/publication/78d254b9-1a7b-49b1-a35a-c0edbdeeb225](https://rua.ua.es/entities/publication/78d254b9-1a7b-49b1-a35a-c0edbdeeb225)
