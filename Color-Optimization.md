@@ -175,7 +175,15 @@ When converting polar coordinates to perceptual colour spaces (CIELAB, CIELCH, O
 
 ---
 
-## 7. References
+## 🔗 Next Steps
 
-* Riquelme, A. J., et al. *Optimisation of 3D point cloud colour mapping based on normal vector orientations*. [doi:10.1016/j.jrmge.2025.12.059](https://doi.org/10.1016/j.jrmge.2025.12.059)
-* DSE Official Documentation: [Personal UA DSE Wiki](https://personal.ua.es/en/ariquelme/dse-wiki/dse-wiki.html)
+* Perform spherical density estimation and locate principal poles in [Stereonet & Poles](Stereonet-%26-Poles).
+* Learn how points are assigned to discontinuity families in [Set Classification](Set-Classification).
+* Return to the main pipeline in [Workflow Overview](Workflow-Overview).
+
+---
+
+## References
+
+1. **Riquelme, A. J., et al.** (2025). *Optimisation of 3D point cloud colour mapping based on normal vector orientations*. Journal of Rock Mechanics and Geotechnical Engineering. [https://doi.org/10.1016/j.jrmge.2025.12.059](https://doi.org/10.1016/j.jrmge.2025.12.059)
+2. **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass joints recognition from 3D point clouds*. Computers & Geosciences, 68, 38–52. [https://doi.org/10.1016/j.cageo.2014.03.014](https://doi.org/10.1016/j.cageo.2014.03.014)
