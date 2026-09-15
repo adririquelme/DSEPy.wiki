@@ -1,6 +1,6 @@
 # Methodological Workflow Overview
 
-**DSEpy** provides a complete semi-automatic workflow for rock mass discontinuity analysis on 3D point clouds. It interfaces directly with **CloudCompare (CC)** to transition from raw spatial coordinates $(X, Y, Z)$ and normal vectors $(N_x, N_y, N_z)$ to structural geomechanical characterisation.
+**DSEpy** provides a complete semi-automatic workflow for rock mass discontinuity analysis on 3D point clouds [1, 2]. It interfaces directly with **CloudCompare (CC)** to transition from raw spatial coordinates $(X, Y, Z)$ and normal vectors $(N_x, N_y, N_z)$ to structural geomechanical characterisation.
 
 ---
 
@@ -8,7 +8,7 @@
 
 ```text
  ┌────────────────────────────────────────────────────────┐
- │            3D Point Cloud + Normals (CC)               │
+ │             3D Point Cloud + Normals (CC)              │
  └───────────────────────────┬────────────────────────────┘
                              │
                              ▼
@@ -36,7 +36,7 @@
  ┌────────────────────────────────────────────────────────┐
  │ Stage 4: Spatial Clustering & Geomechanical Metrics    │
  │ • DBSCAN spatial segmentation per family               │
- │ • Planar equation fitting (Fixed / Free orientation)  │
+ │ • Planar equation fitting (Fixed / Free orientation)   │
  │ • Spacing, Persistence, and 3D Facet Mesh extraction   │
  └────────────────────────────────────────────────────────┘
 ```
@@ -60,9 +60,9 @@ Once connected, switch to the **1. Principal poles** tab to begin processing:
   Inspect structural orientation domains directly on the 3D model. If an optimized rotation matrix was previously calculated (via `Tools` $\rightarrow$ `Normal Colour Optimisation`), select it from the rotation dropdown menu; otherwise, DSEpy operates in the original geographic coordinate space.
 * **Stereonet Projection & Density Estimation:**
   * Project normal vectors onto a lower-hemisphere stereonet using **Equal-angle** (Wulff) or **Equal-area** (Schmidt) projections.
-  * Compute spherical Kernel Density Estimation (KDE) to generate density contours for poles and principal pole peaks.
+  * Compute spherical Kernel Density Estimation (KDE) to generate density contours for poles and principal pole peaks [1].
 * **Principal Poles Summary & Manual Editing:**
-  * Clicking the **Automatic calculation** button extracts density peaks and populates the **Principal Poles Summary** panel on the right.
+  * Clicking the **Automatic calculation** button extracts density peaks and populates the **Principal Poles Summary** panel on the right [1, 2].
   * Geologists can manually edit, reorder, add, or delete principal poles to reflect field observations.
 * **Pairwise Angles:**
   The **Pairwise Angles** table displays inter-set angular distances (in degrees) between all identified principal poles.
@@ -72,7 +72,7 @@ Once connected, switch to the **1. Principal poles** tab to begin processing:
 ---
 
 ### 3. Stage 2: Point Classification & Scalar Field Assignment
-Assigning principal poles to individual points classifies the point cloud into Discontinuity Sets (DS) based on angular proximity ($\theta_{\text{threshold}}$):
+Assigning principal poles to individual points classifies the point cloud into Discontinuity Sets (DS) based on angular proximity ($\theta_{\text{threshold}}$) [1]:
 
 * **Scalar Field Generation:** DSEpy generates a new Scalar Field (SF) on the active point cloud in CloudCompare containing the set index for each point.
 * **Unclassified Points (Value 0):** Points exceeding the maximum angular threshold are designated as unclassified noise and assigned a scalar value of `0`.
@@ -88,7 +88,7 @@ Assigning principal poles to individual points classifies the point cloud into D
 ### 4. Stage 3: Spatial Cluster Analysis & Plane Extraction
 Once the provisional classification is accepted, DSEpy unlocks the **Cluster Analysis** tab:
 
-* **DBSCAN Clustering:** Point cloud sets are spatially segmented into individual joint faces using density-based spatial clustering (DBSCAN).
+* **DBSCAN Clustering:** Point cloud sets are spatially segmented into individual joint faces using density-based spatial clustering (DBSCAN) [1, 2].
 * **Plane Fitting Options:** For each detected cluster, 3D plane equations are calculated under two modal conditions:
   * **Fixed Orientation:** Constrains individual plane normals to the mean set pole direction.
   * **Free Orientation:** Performs an unconstrained local planar fit per cluster.
@@ -108,5 +108,12 @@ Once the provisional classification is accepted, DSEpy unlocks the **Cluster Ana
 ---
 
 ## 🔗 Next Steps
-* Learn about color mapping algorithms in [[Normal Vector Colour Optimisation]].
-* See details on density estimation and stereonets in [[Stereonet Analysis & Pole Identification]].
+* Learn about color mapping algorithms in [Color Optimization](Color-Optimization).
+* See details on density estimation and stereonets in [Stereonet & Poles](Stereonet-%26-Poles).
+
+---
+
+## References
+
+1. **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass joints recognition from 3D point clouds*. Computers & Geosciences, 68, 38–52. [https://doi.org/10.1016/j.cageo.2014.03.014](https://doi.org/10.1016/j.cageo.2014.03.014)
+2. **Riquelme, A.** (2015). *Desarrollo de métodos para la caracterización del macizo rocoso mediante nubes de puntos 3D* (Doctoral dissertation, Universidad de Alicante). RUA Repository: [https://rua.ua.es/entities/publication/78d254b9-1a7b-49b1-a35a-c0edbdeeb225](https://rua.ua.es/entities/publication/78d254b9-1a7b-49b1-a35a-c0edbdeeb225)
