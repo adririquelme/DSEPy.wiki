@@ -1,6 +1,16 @@
 # Methodological Workflow Overview
 
-**DSEpy** provides a complete semi-automatic workflow for rock mass discontinuity analysis on 3D point clouds [1, 2]. It interfaces directly with **CloudCompare (CC)** to transition from raw spatial coordinates $(X, Y, Z)$ and normal vectors $(N_x, N_y, N_z)$ to structural geomechanical characterisation.
+**DSEpy** provides a complete semi-automatic workflow for rock mass discontinuity analysis on 3D point clouds [1, 2]. Built directly inside **CloudCompare (CC)**, it seamlessly bridges raw point cloud editing and advanced geomechanical characterisation.
+
+---
+
+## 💡 Key Advantages of Native CloudCompare Integration
+
+* **Direct Point Cloud Preprocessing:** Users can leverage CloudCompare's full suite of editing tools prior to analysis—removing vegetation, cleaning structural noise, or segmenting specific rock faces.
+* **Flexible Normal Vector Sources:** DSEpy works directly with any pre-existing normal vectors assigned to the point cloud. Normals can be obtained via:
+  1. Standard CloudCompare computation (`Edit` $\rightarrow$ `Normals` $\rightarrow$ `Compute`).
+  2. The **Hough Normals** plugin (`Plugins` $\rightarrow$ `Hough Normals`).
+  3. External software import (e.g., pre-calculated normals saved in `.ply`, `.e57`, or `.pts` files).
 
 ---
 
@@ -8,7 +18,9 @@
 
 ```text
  ┌────────────────────────────────────────────────────────┐
- │             3D Point Cloud + Normals (CC)              │
+ │        CloudCompare Preprocessing (Edit/Filter)        │
+ │ • Noise/Vegetation removal & spatial segmentation     │
+ │ • Compute normals (CC / Hough Normals / Imported)      │
  └───────────────────────────┬────────────────────────────┘
                              │
                              ▼
@@ -48,8 +60,10 @@
 ### 1. Point Cloud Connection & Active Entity
 * **DBTree Selection:** Upon launching DSEpy, the module automatically targets the active point cloud entity selected in CloudCompare's Database Tree (`DBTree`).
 * **Validation & Refresh:** If no point cloud is highlighted in CC, DSEpy notifies the user that no active entity is detected. To resolve this:
-  1. Highlight the target point cloud in CC's `DBTree`.
-  2. Click the **Update / Refresh** button in DSEpy to establish the connection.
+  1. Clean or segment your point cloud in CC if necessary.
+  2. Ensure normal vectors $(N_x, N_y, N_z)$ are present (via CC `Edit > Normals`, Hough Normals, or file import).
+  3. Highlight the target point cloud in CC's `DBTree`.
+  4. Click the **Update / Refresh** button in DSEpy to establish the connection.
 
 ---
 
@@ -100,10 +114,10 @@ Once the provisional classification is accepted, DSEpy unlocks the **Cluster Ana
 
 | Parameter | Requirement / Value | Notes |
 | :--- | :--- | :--- |
-| **Entity Format** | CloudCompare Point Cloud (`ccPointCloud`) | Standard point cloud object in DBTree |
-| **Normal Vectors** | $N_x, N_y, N_z$ present | Compute via CC (`Edit > Normals > Compute`) |
+| **Entity Format** | CloudCompare Point Cloud (`ccPointCloud`) | Standard point cloud object selected in DBTree |
+| **Normal Vectors** | $N_x, N_y, N_z$ present | Generated via CC (`Edit > Normals`), **Hough Normals**, or imported externally |
 | **Coordinate System** | Metric scale (meters recommended) | Essential for correct spacing and area values |
-| **Point Density** | Uniform density preferred | Subsample large clouds if density varies drastically |
+| **Point Density** | Uniform density preferred | Pre-filter vegetation and outliers in CloudCompare |
 
 ---
 
