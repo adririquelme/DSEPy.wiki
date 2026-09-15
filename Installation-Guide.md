@@ -126,7 +126,3 @@ Users and contributors can easily add support for a new language without compili
 
 ---
 
-## References
-
-1. **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass joints recognition from 3D point clouds*. Computers & Geosciences, 68, 38–52. [https://doi.org/10.1016/j.cageo.2014.03.014](https://doi.org/10.1016/j.cageo.2014.03.014)
-2. **Riquelme, A.** (2015). *Desarrollo de métodos para la caracterización del macizo rocoso mediante nubes de puntos 3D* (Doctoral dissertation, Universidad de Alicante). RUA Repository: [https://rua.ua.es/entities/publication/78d254b9-1a7b-49b1-a35a-c0edbdeeb225](https://rua.ua.es/entities/publication/78d254b9-1a7b-49b1-a35a-c0edbdeeb225)
