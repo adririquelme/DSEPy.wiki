@@ -125,6 +125,37 @@ $$\theta_{ij} = \arccos\left( |\mathbf{n}_i \cdot \mathbf{n}_j| \right) \cdot \f
 
 ---
 
+## 📚 References
+
+* **Priest, S. D.** (1985). *Hemispherical projection methods in rock mechanics*. George Allen & Unwin. ISBN: `0-04-622007-0`.
+
+<details>
+<summary>📋 View full bibliographic entry and BibTeX</summary>
+
+| Field | Details |
+| :--- | :--- |
+| **Author** | Stephen Donald Priest |
+| **Title** | Hemispherical projection methods in rock mechanics |
+| **Publication Year** | 1985 |
+| **Publisher** | George Allen & Unwin |
+| **ISBN-10** | 0-04-622007-0 |
+| **LCCN** | 84-11182 |
+| **LCC Call Number** | TA706 .P74 1985 |
+
+```bibtex
+@book{Priest1985,
+  author    = {Priest, Stephen Donald},
+  title     = {Hemispherical projection methods in rock mechanics},
+  publisher = {George Allen \& Unwin},
+  year      = {1985},
+  isbn      = {0-04-622007-0}
+}
+```
+
+</details>
+
+---
+
 ## 🔗 Next Steps
 * Learn about point cloud set classification in [[Set-Classification]].
 * Learn about spatial cluster analysis and 3D facet extraction in [[Clustering-&-Facets]].
