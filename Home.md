@@ -8,15 +8,16 @@
 
 * 📥 **[Download Latest Release](https://github.com/adririquelme/DSEpy/releases)**
 * 📦 **[Main Repository Page](https://github.com/adririquelme/DSEpy)**
-* ⚙️ **[Installation Guide](Installation-Guide)**
+* ⚙️ **[[Installation-Guide|Step-by-step Installation]]**
 
-### 📚 Core Documentation Modules
-* 🎨 **[Normal Colour Optimisation](Normal-Colour-Optimisation)**
-* 📈 **[Stereonet & Principal Poles](Stereonet-and-Principal-Poles)**
-* 🏷️ **[Set Classification](Set-Classification)**
-* 🧩 **[Clustering & Facets](Clustering-and-Facets)**
-* 📏 **[Normal Set Spacing](Normal-Set-Spacing)**
-* 📐 **[Discontinuity Persistence](Discontinuity-Persistence)**
+### 📚 User Manual & Core Modules
+* 🔄 **[[Workflow-Overview|Workflow Overview]]**
+* 🎨 **[[Color-Optimization|Color Optimization]]**
+* 📈 **[[Stereonet-&-Poles|Stereonet & Poles]]**
+* 🏷️ **[[Set-Classification|Set Classification]]**
+* 🧩 **[[Clustering-&-Facets|Clustering & Facets]]**
+* 📏 **[[Normal-Set-Spacing|Normal Set Spacing]]**
+* 📐 **[[Persistence|Discontinuity Persistence]]**
 
 ---
 
