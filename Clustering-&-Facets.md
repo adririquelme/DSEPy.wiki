@@ -64,9 +64,17 @@ Spatial clustering and plane fitting are executed within the **3. Spatial cluste
 
 ### 2.2 Plane Calculation & Refinement Options
 
-* **Coplanarity Merge ($k_{\text{sigmas}}$) [Recommended: `1.5`]:** 
-  * **Concept:** Evaluates spatially separated clusters within the same family to determine if they lie on the exact same geometric 3D plane. If two adjacent patches share a common spatial plane within a defined normal tolerance, they are merged into a single continuous joint plane [1, 2].
-  * **Engineering Importance:** Coplanarity merging is **critical for accurate Set Normal Spacing calculations** downstream. If fragmented patches of the same physical joint surface are treated as separate planes, the calculated discontinuity spacing will be artificially underestimated.
+* **Coplanarity Merge ($k_{\text{sigmas}}$) [Recommended: `0.0` initially, then `1.0` – `2.0`]:** 
+  * **Concept:** Evaluates spatially separated clusters within the same family to determine if they lie on the exact same geometric 3D plane. If two adjacent patches share a common spatial plane within a normal tolerance scaled by $k_{\text{sigmas}}$, they are merged into a single continuous joint plane [1, 2].
+  * **Recommended Interactive Workflow:**
+    1. **Start with $k_{\text{sigmas}} = 0.0$:** Disables coplanarity merging to inspect the raw, unmerged spatial clusters first.
+    2. **Test $k_{\text{sigmas}} = 1.0$ to $2.0$:** Incrementally apply merging to join fragmented patches belonging to the same physical joint face.
+    3. **Visual Inspection:** Always inspect the resulting `Cluster id` scalar field in CloudCompare to verify that distinct parallel joints have not been incorrectly merged.
+  * **Data Dependencies & Over-Merging Risk:**
+    * The quality of merging depends on point cloud planarity, surface roughness, and how well the principal pole represents the set's orientations.
+    * **Warning on High Dispersion ($\sigma$):** If a family presents high angular variation / dispersion (large $\sigma$), the physical search distance calculated by $k \cdot \sigma$ becomes wide. In such cases, coplanarity merging can cause **over-merging**, erroneously joining distinct parallel joint surfaces that are close to each other.
+  * **Engineering Importance:** Coplanarity merging is **critical for accurate Set Normal Spacing calculations** downstream. Merging fragmented patches avoids artificially underestimating spacing, provided over-merging is carefully prevented through inspection.
+
 * **Fix Orientation (use pole normal):**
   * **Concept:** Forces all fitted cluster planes within Discontinuity Set $J_k$ to adopt the exact unit normal vector $(A, B, C)$ of the family's mean principal pole.
   * **Engineering Importance:** Fixing the orientation locks the normal direction across all clusters of a family, isolating parameter $D$ as the sole spatial variable representing parallel plane position along the normal axis.
