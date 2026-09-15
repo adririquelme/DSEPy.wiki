@@ -183,7 +183,54 @@ When converting polar coordinates to perceptual colour spaces (CIELAB, CIELCH, O
 
 ---
 
-## References
+## 📚 References
 
-1. **Riquelme, A. J., et al.** (2025). *Optimisation of 3D point cloud colour mapping based on normal vector orientations*. Journal of Rock Mechanics and Geotechnical Engineering. [https://doi.org/10.1016/j.jrmge.2025.12.059](https://doi.org/10.1016/j.jrmge.2025.12.059)
-2. **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass joints recognition from 3D point clouds*. Computers & Geosciences, 68, 38–52. [https://doi.org/10.1016/j.cageo.2014.03.014](https://doi.org/10.1016/j.cageo.2014.03.014)
+* **Jaboyedoff, M., Metzger, R., Oppikofer, T., Couture, R., Derron, M. H., Locat, J., & Turmel, D.** (2007). *New insight techniques to analyze rock-slope relief using DEM and 3D imaging cloud points: COLTOP-3D software*. In 1st Canada-US Rock Mechanics Symposium. ARMA.
+* **Riquelme, A. J., et al.** (2025). *Optimisation of 3D point cloud colour mapping based on normal vector orientations*. Journal of Rock Mechanics and Geotechnical Engineering. https://doi.org/10.1016/j.jrmge.2025.12.059
+* **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass joints recognition from 3D point clouds*. Computers & Geosciences, 68, 38–52. https://doi.org/10.1016/j.cageo.2014.03.014
+
+<details>
+<summary>📋 View full bibliographic entries and BibTeX</summary>
+
+### 1. Jaboyedoff et al. (2007)
+
+| Field | Details |
+| :--- | :--- |
+| **Authors** | Michel Jaboyedoff, R. Metzger, Thierry Oppikofer, R. Couture, Marc-Henri Derron, Jacques Locat, D. Turmel |
+| **Title** | New insight techniques to analyze rock-slope relief using DEM and 3D imaging cloud points: COLTOP-3D software |
+| **Booktitle / Event** | 1st Canada-US Rock Mechanics Symposium (ARMA) |
+| **Publication Year** | 2007 |
+| **Publisher** | American Rock Mechanics Association (ARMA) |
+| **Paper Code** | ARMA-07-227 |
+
+```bibtex
+@inproceedings{Jaboyedoff2007,
+  author    = {Jaboyedoff, Michel and Metzger, R. and Oppikofer, Thierry and Couture, R. and Derron, Marc-Henri and Locat, Jacques and Turmel, D.},
+  title     = {New insight techniques to analyze rock-slope relief using DEM and 3D imaging cloud points: COLTOP-3D software},
+  booktitle = {1st Canada-US Rock Mechanics Symposium},
+  year      = {2007},
+  publisher = {American Rock Mechanics Association},
+  note      = {ARMA-07-227}
+}
+```
+
+---
+
+### 2. Riquelme et al. (2025)
+
+| Field | Details |
+| :--- | :--- |
+| **Authors** | Adrián J. Riquelme et al. |
+| **Title** | Optimisation of 3D point cloud colour mapping based on normal vector orientations |
+| **Journal** | Journal of Rock Mechanics and Geotechnical Engineering |
+| **Publication Year** | 2025 |
+| **DOI** | 10.1016/j.jrmge.2025.12.059 |
+
+```bibtex
+@article{Riquelme2025,
+  author  = {Riquelme, A. J. and others},
+  title   = {Optimisation of 3D point cloud colour mapping based on normal vector orientations},
+  journal = {Journal of Rock Mechanics and Geotechnical Engineering},
+  year    = {2025},
+  doi     = {10.1016/j.jrmge.2025.12.059}
+}
