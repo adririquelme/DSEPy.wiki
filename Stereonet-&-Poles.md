@@ -127,10 +127,66 @@ $$\theta_{ij} = \arccos\left( |\mathbf{n}_i \cdot \mathbf{n}_j| \right) \cdot \f
 
 ## 📚 References
 
+* **ISRM** (1978). Suggested methods for the quantitative description of discontinuities in rock masses. *International Journal of Rock Mechanics and Mining Sciences & Geomechanics Abstracts*, 15(6), 319–368. https://doi.org/10.1016/0148-9062(78)91472-9
+* **Lisle, R. J., & Leyshon, P. R.** (2004). *Stereographic projection techniques for geologists and civil engineers* (2nd ed.). Cambridge University Press.
 * **Priest, S. D.** (1985). *Hemispherical projection methods in rock mechanics*. George Allen & Unwin. ISBN: `0-04-622007-0`.
 
 <details>
-<summary>📋 View full bibliographic entry and BibTeX</summary>
+<summary>📋 View full bibliographic entries and BibTeX</summary>
+
+### 1. ISRM (1978)
+
+| Field | Details |
+| :--- | :--- |
+| **Author** | ISRM Commission on Standardization of Laboratory and Field Tests |
+| **Title** | Suggested methods for the quantitative description of discontinuities in rock masses |
+| **Journal** | International Journal of Rock Mechanics and Mining Sciences & Geomechanics Abstracts |
+| **Volume / Pages** | Vol. 15, pp. 319–368 |
+| **Publication Year** | 1978 |
+| **Publisher** | Pergamon Press Ltd |
+| **DOI** | 10.1016/0148-9062(78)91472-9 |
+
+```bibtex
+@article{ISRM1978,
+  author    = {{ISRM}},
+  title     = {Suggested methods for the quantitative description of discontinuities in rock masses},
+  journal   = {International Journal of Rock Mechanics and Mining Sciences \& Geomechanics Abstracts},
+  volume    = {15},
+  number    = {6},
+  pages     = {319--368},
+  year      = {1978},
+  publisher = {Pergamon Press},
+  doi       = {10.1016/0148-9062(78)91472-9}
+}
+```
+
+---
+
+### 2. Lisle & Leyshon (2004)
+
+| Field | Details |
+| :--- | :--- |
+| **Authors** | Richard J. Lisle, Peter R. Leyshon |
+| **Title** | Stereographic projection techniques for geologists and civil engineers |
+| **Edition** | 2nd Edition |
+| **Publication Year** | 2004 |
+| **Publisher** | Cambridge University Press |
+| **ISBN-13** | 978-0-521-53582-3 |
+
+```bibtex
+@book{Lisle2004,
+  author    = {Lisle, Richard J. and Leyshon, Peter R.},
+  title     = {Stereographic projection techniques for geologists and civil engineers},
+  edition   = {2nd},
+  publisher = {Cambridge University Press},
+  year      = {2004},
+  isbn      = {978-0-521-53582-3}
+}
+```
+
+---
+
+### 3. Priest (1985)
 
 | Field | Details |
 | :--- | :--- |
