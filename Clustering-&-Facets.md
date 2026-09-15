@@ -1,6 +1,6 @@
 # Spatial Clustering & Facet Extraction
 
-The **Spatial Clustering** module in DSEpy partitions the classified point cloud families into individual 3D structural discontinuity planes (facets) [1, 2]. While Stage 2 groups points into orientation families based on normal vector proximity, Stage 3 performs spatial segmentation to isolate individual physical joint surfaces exposed on the 3D rock mass.
+The **Spatial Clustering** module in DSEpy partitions the classified point cloud families into individual 3D structural discontinuity planes (facets) [1, 2]. While Stage 2 groups points into orientation families based on normal vector proximity within a maximum angular cone ($\theta_{\text{threshold}}$), Stage 3 performs spatial segmentation to isolate individual physical joint surfaces exposed on the 3D rock mass.
 
 > **Workflow Note:** Once clustering is completed and inspected, you can either return to **Stereonet & Poles** if the principal pole identification or classification requires refinement, or proceed directly to calculate **Normal Set Spacing** and/or **Discontinuity Persistence**.
 
@@ -8,20 +8,29 @@ The **Spatial Clustering** module in DSEpy partitions the classified point cloud
 
 ## 1. Theoretical Background
 
-### 1.1 Density-Based Spatial Clustering (DBSCAN)
-Point clouds obtained from photogrammetry or LiDAR represent physical rock mass exposures where individual joint surfaces are spatially separated. To group coplanar points belonging to the same orientation family into distinct physical planes, DSEpy uses **DBSCAN** (Density-Based Spatial Clustering of Applications with Noise) [1]. 
+### 1.1 Conceptual Foundations: From Orientations to Quasi-Planar Clusters
+Once a point cloud is classified into Discontinuity Sets (DS), all points assigned to a single family share approximately the same spatial orientation (restricted within the angular threshold $\theta_{\text{threshold}}$). When separating a family's points, spatial clustering algorithms search for dense local point groupings. 
+
+Because the maximum angular variation is constrained beforehand, **any spatial cluster formed by points of the same family naturally constitutes a planar or quasi-planar surface (facet)**.
+
+During this spatial analysis, two main geometric situations arise:
+1. **Small Local Point Groupings:** Minor clusters caused by surface roughness, vegetation remnants, or small blast spalls. These must be filtered out using minimum cluster size thresholds.
+2. **Spatially Separated Clusters:** Distinct clusters that may either represent separate, parallel joint surfaces or fragmented patches belonging to the exact same physical plane (split due to weathering, rock falls, or sensor occlusions). These require coplanarity testing to decide whether they should be merged or treated as distinct discontinuities.
+
+---
+
+### 1.2 Density-Based Spatial Clustering (DBSCAN)
+To group coplanar points belonging to the same orientation family into distinct physical planes, DSEpy uses **DBSCAN** (Density-Based Spatial Clustering of Applications with Noise) [1]. 
 
 DBSCAN is ideal for 3D geostructural analysis because:
 * It does not require pre-specifying the number of clusters.
 * It can discover clusters of arbitrary 3D shape and extent.
-* It effectively identifies and isolates spatial noise points.
-
-Although DBSCAN is the default density-based clustering algorithm in DSEpy, the framework can be extended to alternative spatial clustering algorithms (such as HDBSCAN or region growing).
+* It effectively identifies and isolates spatial noise points (small non-representative clusters).
 
 ---
 
-### 1.2 3D Plane Equation Fitting
-Once points are grouped into a spatial cluster $c$, a 3D plane equation is fitted to represent the discontinuity surface geometry [1]:
+### 1.3 3D Plane Equation Fitting
+Once points are grouped into a valid spatial cluster $c$, a 3D plane equation is fitted to represent the discontinuity surface geometry [1]:
 
 $$Ax + By + Cz + D = 0$$
 
@@ -49,18 +58,18 @@ Spatial clustering and plane fitting are executed within the **3. Spatial cluste
 * **K-th Neighbor ($K$) [Recommended: `4`]:** Specifies the $k$-nearest neighbor used to construct the distance distribution graph for automated neighborhood scale estimation.
 * **Sigma Multiplier ($k_{\text{sigma}}$) [Recommended: `2.0`]:** Multiplier applied to the standard deviation of local point distances to compute the search radius parameter ($\epsilon$) for DBSCAN. A value of `2.0` covers ~95% of local spatial dispersion.
 * **DBSCAN MinPts [Recommended: `4`]:** Minimum number of neighboring points required within radius $\epsilon$ to form a core dense region.
-* **Minimum Cluster Size (ppcluster) [Recommended: `100`]:** Minimum threshold of points required for a cluster to be accepted as a valid structural plane. Clusters containing fewer points are discarded as spatial noise or small blast spalls.
+* **Minimum Cluster Size (ppcluster) [Recommended: `100`]:** Minimum point threshold required for a cluster to be accepted as a valid structural plane. Small clusters below this threshold are automatically discarded as spatial noise.
 
 ---
 
 ### 2.2 Plane Calculation & Refinement Options
 
 * **Coplanarity Merge ($k_{\text{sigmas}}$) [Recommended: `1.5`]:** 
-  * **Concept:** In complex rock mass exposures, a single continuous joint plane may be fragmented into separate point clusters due to vegetation, rock fall, or partial occlusions. Coplanarity merge evaluates adjacent clusters within the same family and merges them if their fitted 3D plane equations lie within a spatial tolerance along the normal axis [1, 2].
+  * **Concept:** Evaluates spatially separated clusters within the same family to determine if they lie on the exact same geometric 3D plane. If two adjacent patches share a common spatial plane within a defined normal tolerance, they are merged into a single continuous joint plane [1, 2].
   * **Engineering Importance:** Coplanarity merging is **critical for accurate Set Normal Spacing calculations** downstream. If fragmented patches of the same physical joint surface are treated as separate planes, the calculated discontinuity spacing will be artificially underestimated.
 * **Fix Orientation (use pole normal):**
-  * **Concept:** When enabled, this option forces all fitted cluster planes within Discontinuity Set $J_k$ to adopt the exact unit normal vector $(A, B, C)$ of the family's mean principal pole.
-  * **Engineering Importance:** Fixing the orientation locks the normal direction across all clusters of a family, isolating parameter $D$ as the sole spatial variable representing parallel plane position. This ensures strict parallel alignment between joint facets during structural analysis.
+  * **Concept:** Forces all fitted cluster planes within Discontinuity Set $J_k$ to adopt the exact unit normal vector $(A, B, C)$ of the family's mean principal pole.
+  * **Engineering Importance:** Fixing the orientation locks the normal direction across all clusters of a family, isolating parameter $D$ as the sole spatial variable representing parallel plane position along the normal axis.
 
 ---
 
@@ -123,7 +132,7 @@ When executed, DSEpy automatically organizes the generated facets into structure
 | **K-th Neighbor ($K$)** | `4` | Neighbor count used to calculate local point distance graphs. |
 | **Sigma Multiplier ($k_{\text{sigma}}$)** | `2.0` | Multiplier for determining DBSCAN spatial search radius $\epsilon$. |
 | **DBSCAN MinPts** | `4` | Minimum points required to establish a dense cluster core. |
-| **Minimum Cluster Size** | `100` | Minimum point threshold for a valid cluster facet. |
+| **Minimum Cluster Size** | `100` | Minimum point threshold for a valid cluster facet. Clusters below are discarded as noise. |
 | **Coplanarity Merge** | `1.5` | Tolerance threshold (in standard deviations) to merge coplanar patches into a single joint plane. |
 | **Fix Orientation** | `Checked` | Forces cluster plane normals to equal the principal set pole orientation vector. |
 | **Sort Clusters by** | `Position (D)` or `Size` | Ordering logic used for assigning `Cluster id` values and color ramps. |
