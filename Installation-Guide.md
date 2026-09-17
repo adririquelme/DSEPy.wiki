@@ -1,79 +1,57 @@
-# Installation Guide & Configuration
+# Installation Guide & Execution
 
-DSEpy can be installed as a standalone Python package, run directly from source code, or executed via pre-compiled binary releases. This guide covers system prerequisites, step-by-step setup options, CloudCompare integration, and internationalization settings.
+DSEpy is currently in active development and testing. At this stage, it runs directly from the Python source code within CloudCompare's Python environment. 
 
----
-
-## 1. System Requirements & Dependencies
-
-Before installing DSEpy, ensure your workstation meets the following hardware and software requirements:
-
-* **Operating System:** Windows 10/11 (64-bit), macOS 12+, or Linux (Ubuntu 20.04+ recommended).
-* **Python Environment:** Python 3.9, 3.10, or 3.11 (64-bit).
-* **External Software:** [CloudCompare](https://www.cloudcompare.org/) (v2.12 or newer recommended) for interactive 3D point cloud visualization, scalar field inspection, and manual editing.
-
-### Core Python Libraries
-DSEpy relies on standard scientific computing libraries:
-* `numpy` & `scipy`: Vector mathematics, spatial indexing, and matrix transformations.
-* `matplotlib`: 2D stereonet projection rendering, density contours, and color maps.
-* `PyQt5` / `PyQt6`: Graphical User Interface execution.
-* `open3d` / `laspy` / `plyfile`: 3D point cloud file import and export handling.
+This guide covers system prerequisites, step-by-step setup, script execution inside CloudCompare, and internationalization settings.
 
 ---
 
-## 2. Installation Methods
+## 1. Prerequisites & Dependencies
 
-### Option A: Running from Source (Recommended for Developers)
+Before running DSEpy, ensure your workstation meets the following requirements:
 
-1. **Clone the Repository**:
-   ```bash
-   git clone [https://github.com/ArIquelme/DSEpy.git](https://github.com/ArIquelme/DSEpy.git)
-   cd DSEpy
-   ```
+* **Host Application:** [CloudCompare](https://www.cloudcompare.org/) (v2.12 or newer recommended) with Python support enabled.
+* **Python Environment:** Python 3.9+ (configured within or linked to your CloudCompare installation).
 
-2. **Create a Virtual Environment**:
-   ```bash
-   # Using Python venv
-   python -m venv dse_env
-   source dse_env/bin/activate  # On Windows: dse_env\Scripts\activate
-
-   # Or using Conda
-   conda create -n dse_env python=3.10
-   conda activate dse_env
-   ```
-
-3. **Install Dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Launch DSEpy**:
-   ```bash
-   python main.py
-   ```
-
-### Option B: Standalone Executable (Windows)
-
-For users without a local Python development environment:
-1. Navigate to the **Releases** section of the DSEpy GitHub repository.
-2. Download the latest compiled `.zip` package (e.g., `DSEpy_v1.0_x64.zip`).
-3. Extract the ZIP archive to a local directory (e.g., `C:\Program Files\DSEpy\`).
-4. Execute `DSEpy.exe` directly.
+### Core Dependencies
+DSEpy relies on the following standard Python libraries:
+* `numpy` & `scipy`: Vector mathematics, spatial indexing, and matrix operations.
+* `matplotlib`: Stereonet projection rendering, density contours, and color mapping.
+* `Pillow` (PIL): Image handling and icon processing for the UI.
 
 ---
 
-## 3. CloudCompare Integration & Path Setup
+## 2. Setup & Execution Steps
 
-DSEpy communicates directly with CloudCompare to push colored point clouds, scalar fields, and 3D fitted plane facets.
+### Step 1: Download or Clone the Repository
+Clone the repository using Git or download the source code as a `.zip` archive:
 
-1. Install CloudCompare on your computer.
-2. Open DSEpy and navigate to **Settings** $\rightarrow$ **Paths & Configuration**.
-3. Set the **CloudCompare Executable Path** to point to your installed binary (e.g., `C:\Program Files\CloudCompare\CloudCompare.exe`).
-4. Click **Test Link** to confirm bidirectionality between DSEpy and CloudCompare.
+```bash
+git clone [https://github.com/adririquelme/DSEpy.git](https://github.com/adririquelme/DSEpy.git)
+```
+
+### Step 2: Install Python Dependencies
+Install the required packages into the Python environment used by your CloudCompare installation:
+
+```bash
+# Run using the Python executable associated with CloudCompare
+python -m pip install -r requirements.txt
+```
+
+### Step 3: Run DSEpy in CloudCompare
+1. Open **CloudCompare** and load your 3D point cloud (ensure normal vectors are calculated).
+2. Open the **Python Script Editor / Console** inside CloudCompare.
+3. Open or execute `main_gui.py` from the downloaded DSEpy folder:
+
+```python
+exec(open("path/to/DSEpy/main_gui.py").read())
+```
+
+> ℹ️ **Roadmap Note:** Standalone executables (`.exe`) and potential native C++ CloudCompare plugin integration are planned for future releases as community testing progresses.
 
 ---
 
-## 4. Internationalization (i18n) & Language Support
+## 3. Internationalization (i18n) & Language Support
 
 DSEpy features dynamic multi-language support managed through lightweight JSON translation dictionary files stored in the `locales/` directory. The base translation file is **`en.json`** (English), which serves as the reference template for all interface strings, menu items, tooltips, and dialog messages.
 
@@ -107,13 +85,13 @@ Translation files use standard nested JSON objects representing GUI modules and 
 Users and contributors can easily add support for a new language without compiling code or modifying the core repository structure:
 
 1. **Locate the Base File**: Navigate to the `locales/` folder in the root directory of DSEpy and locate `en.json`.
-2. **Duplicate & Rename**: Copy `en.json` and rename the new file using the corresponding **ISO 639-1 language code** (e.g., `es.json` for Spanish, `fr.json` for French, `de.json` for German, `zh.json` for Chinese).
+2. **Duplicate & Rename**: Copy `en.json` and rename the new file using the corresponding **ISO 639-1 language code** (e.g., `es.json` for Spanish, `fr.json` for French, `de.json` for German, `ca.json` for Catalan).
 3. **Translate Values**: Open the new `.json` file in a text editor (e.g., VS Code, Notepad++) and translate all string values into the target language.
-4. **Save and Restart**: Save the file inside the `locales/` directory. Restart DSEpy or refresh the settings tab—the new language will automatically appear in the interface language dropdown menu.
+4. **Save and Restart**: Save the file inside the `locales/` directory and restart DSEpy—the new language will automatically appear in the interface language dropdown menu.
 
 ### Translation Guidelines & Best Practices
-* **Format Placeholders**: Preserve dynamic variable placeholders (e.g., `{0}`, `{count}`, `%s`) as they appear in the original text. These are populated dynamically by DSEpy at runtime.
-* **Special Characters & Escaping**: Ensure standard JSON syntax rules are followed. If a double quote (`"`) appears within a string value, escape it with a backslash (`\"`).
+* **Format Placeholders**: Preserve dynamic variable placeholders (e.g., `{0}`, `{count}`, `%s`) as they appear in the original text.
+* **Special Characters & Escaping**: If a double quote (`"`) appears within a string value, escape it with a backslash (`\"`).
 * **UTF-8 Encoding**: Always save translation JSON files with **UTF-8 encoding** to ensure correct rendering of special characters, accents, and non-Latin scripts.
 
 ---
@@ -123,6 +101,3 @@ Users and contributors can easily add support for a new language without compili
 * Get an overview of the full analysis process in [Workflow Overview](Workflow-Overview).
 * Learn how to calculate point normals and set poles in [Stereonet & Poles](Stereonet-%26-Poles).
 * Explore orientation grouping in [Set Classification](Set-Classification).
-
----
-
