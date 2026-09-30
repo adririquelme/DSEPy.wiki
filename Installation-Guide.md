@@ -1,53 +1,82 @@
 # Installation Guide & Execution
 
-DSEpy is currently in active development and testing. At this stage, it runs directly from the Python source code within CloudCompare's Python environment. 
+DSEpy runs directly from the Python source code within CloudCompare's embedded Python runtime. 
 
-This guide covers system prerequisites, step-by-step setup, script execution inside CloudCompare, and internationalization settings.
+This guide covers system prerequisites, step-by-step installation with precise system paths, dependency setup, script execution inside CloudCompare, and internationalization settings.
 
 ---
 
 ## 1. Prerequisites & Dependencies
 
-Before running DSEpy, ensure your workstation meets the following requirements:
+Before setting up DSEpy, ensure your workstation meets the following requirements:
 
-* **Host Application:** [CloudCompare](https://www.cloudcompare.org/) (v2.12 or newer recommended) with Python support enabled.
-* **Python Environment:** Python 3.9+ (configured within or linked to your CloudCompare installation).
+* **Host Application:** [CloudCompare](https://www.cloudcompare.org/) **v2.14.beta (build 2024-09-26 or higher required)**. Older stable releases (such as v2.12 or v2.13) or earlier beta builds do not support the required Python bindings.
+* **CloudCompare Python Plugin:** Must be enabled during the installation of CloudCompare (ensure the Python plugin option is checked during the setup wizard).
 
 ### Core Dependencies
-DSEpy relies on the following standard Python libraries:
-* `numpy` & `scipy`: Vector mathematics, spatial indexing, and matrix operations.
-* `matplotlib`: Stereonet projection rendering, density contours, and color mapping.
-* `Pillow` (PIL): Image handling and icon processing for the UI.
+DSEpy requires the following Python libraries installed directly in CloudCompare's Python environment:
+* `numpy>=1.20.0,<2.0.0`: Vector mathematics and array operations (**must be NumPy 1.x** to maintain binary C-extension compatibility with CloudCompare plugins).
+* `scipy>=1.7.0`: Spatial indexing, KD-Trees, and advanced scientific routines.
+* `matplotlib>=3.5.0`: Stereonet projection rendering, density contours, and colormaps.
+* `Pillow>=9.0.0`: Image handling and icon processing for the GUI.
+* `colorcet>=3.0.0`: Perceptually uniform scientific colormaps for orientation visualization.
 
 ---
 
 ## 2. Setup & Execution Steps
 
-### Step 1: Download or Clone the Repository
-Clone the repository using Git or download the source code as a `.zip` archive:
+### Step 1: Download or Clone DSEpy
+Clone or extract DSEpy into a simple directory path **without spaces or special characters** (recommended path: `C:\CCPlugins\DSEPy`):
 
 ```bash
-git clone [https://github.com/adririquelme/DSEpy.git](https://github.com/adririquelme/DSEpy.git)
+git clone [https://github.com/adririquelme/DSEpy.git](https://github.com/adririquelme/DSEpy.git) C:\CCPlugins\DSEPy
 ```
+
+---
 
 ### Step 2: Install Python Dependencies
-Install the required packages into the Python environment used by your CloudCompare installation:
+Since CloudCompare is typically installed in `C:\Program Files\`, installing Python packages requires elevated administrator privileges and closing CloudCompare to prevent file locks.
 
-```bash
-# Run using the Python executable associated with CloudCompare
-python -m pip install -r requirements.txt
-```
+1. **Close CloudCompare completely** if it is currently running (to prevent `WinError 5` file-locking errors on DLLs).
+2. **Open Command Prompt (CMD) or PowerShell as Administrator:**
+   * Press `Win + S`, type `powershell` or `cmd`, right-click, and select **Run as administrator**.
+3. **Navigate to your DSEpy directory:**
+   ```cmd
+   cd C:\CCPlugins\DSEPy
+   ```
+4. **Run the installation command:**
+
+   * **In PowerShell:**
+     ```powershell
+     & "C:\Program Files\CloudCompare\plugins\Python\python.exe" -m pip install -r requirements.txt --no-warn-script-location --break-system-packages
+     ```
+
+   * **In Command Prompt (CMD):**
+     ```cmd
+     "C:\Program Files\CloudCompare\plugins\Python\python.exe" -m pip install -r requirements.txt --no-warn-script-location --break-system-packages
+     ```
+
+> 💡 **Troubleshooting & Installation Notes:**
+> * **Externally Managed Environment Error (PEP 668):** Newer CloudCompare 2.14.beta builds manage their embedded Python with `uv` or PEP 668 restrictions. The `--break-system-packages` flag is mandatory to allow `pip` to install packages.
+> * **Permission Error / Access Denied (`WinError 5`):** Ensure your console was opened via **"Run as administrator"** and that **CloudCompare is completely closed** (otherwise DLL files like `scipy`/`numpy` will be locked in memory).
+> * **PowerShell Syntax Error (`Unexpected token`):** In PowerShell, always include the `&` operator before quoted executable paths.
+> * **Custom CloudCompare Path:** If installed in a custom location, locate the executable inside CloudCompare's Python console using:
+>   ```python
+>   import sys; print(sys.executable)
+>   ```
+
+---
 
 ### Step 3: Run DSEpy in CloudCompare
-1. Open **CloudCompare** and load your 3D point cloud (ensure normal vectors are calculated).
-2. Open the **Python Script Editor / Console** inside CloudCompare.
-3. Open or execute `main_gui.py` from the downloaded DSEpy folder:
+
+1. Open **CloudCompare**.
+2. Load your 3D point cloud and ensure normal vectors have been calculated (**Edit > Normals > Compute**).
+3. Open the **Python Console** from the main toolbar or menu (**Plugins > Python Console**).
+4. Execute the launcher script:
 
 ```python
-exec(open("path/to/DSEpy/main_gui.py").read())
+exec(open("C:/CCPlugins/DSEPy/main_gui_v100.py").read())
 ```
-
-> ℹ️ **Roadmap Note:** Standalone executables (`.exe`) and potential native C++ CloudCompare plugin integration are planned for future releases as community testing progresses.
 
 ---
 
