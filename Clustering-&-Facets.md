@@ -159,6 +159,8 @@ Available facet shapes are:
 
 Use **Create Cluster Facets** after a successful clustering and plane-fitting run. Optional family and individual-cluster point-cloud copies are controlled separately in Facet Export.
 
+![Wiki_cluster_03_facetas](https://github.com/user-attachments/assets/f93700fc-d7a3-4135-b44d-b740cbebee19)
+
 ---
 
 ## 7. Practical Guidance and Performance
