@@ -15,7 +15,7 @@ In Stage 3, DSEPy processes each positive Discontinuity Set (DS) family independ
 
 The resulting clusters are passed to the common plane-fitting pipeline. Small clusters, noise and points not assigned to an accepted cluster remain unclustered.
 
-<style="max-width: 100%; height: auto;" alt="Wiki_cluster_01_ventana" src="https://github.com/user-attachments/assets/bb3851fd-e5f6-4a0d-bdaf-af9a8bdaf750" />
+![Wiki_cluster_01_ventana](https://github.com/user-attachments/assets/bb3851fd-e5f6-4a0d-bdaf-af9a8bdaf750)
 
 ---
 
