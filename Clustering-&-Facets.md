@@ -1,163 +1,177 @@
-# Spatial Clustering & Facet Extraction
+# Spatial Clustering and Facet Extraction
 
-The **Spatial Clustering** module in DSEpy partitions the classified point cloud families into individual 3D structural discontinuity planes (facets) [1, 2]. While Stage 2 groups points into orientation families based on normal vector proximity within a maximum angular cone ($\theta_{\text{threshold}}$), Stage 3 performs spatial segmentation to isolate individual physical joint surfaces exposed on the 3D rock mass.
+Stage 3 separates each classified discontinuity family into spatially coherent point clusters. DSEPy can use either its custom KDTree-based DBSCAN implementation or HDBSCAN from scikit-learn. The selected method changes only the clustering phase: accepted clusters then use the same plane-fitting, orientation, coplanarity, scalar-field and facet workflow.
 
-> **Workflow Note:** Once clustering is completed and inspected, you can either return to **Stereonet & Poles** if the principal pole identification or classification requires refinement, or proceed directly to calculate **Normal Set Spacing** and/or **Discontinuity Persistence**.
-
----
-
-## 1. Theoretical Background
-
-### 1.1 Conceptual Foundations: From Orientations to Quasi-Planar Clusters
-Once a point cloud is classified into Discontinuity Sets (DS), all points assigned to a single family share approximately the same spatial orientation (restricted within the angular threshold $\theta_{\text{threshold}}$). When separating a family's points, spatial clustering algorithms search for dense local point groupings. 
-
-Because the maximum angular variation is constrained beforehand, **any spatial cluster formed by points of the same family naturally constitutes a planar or quasi-planar surface (facet)**.
-
-During this spatial analysis, two main geometric situations arise:
-1. **Small Local Point Groupings:** Minor clusters caused by surface roughness, vegetation remnants, or small blast spalls. These must be filtered out using minimum cluster size thresholds.
-2. **Spatially Separated Clusters:** Distinct clusters that may either represent separate, parallel joint surfaces or fragmented patches belonging to the exact same physical plane (split due to weathering, rock falls, or sensor occlusions). These require coplanarity testing to decide whether they should be merged or treated as distinct discontinuities.
+After inspecting the results, you can return to **Stereonet & Poles** to refine the poles or classification, or continue with **Normal Spacing** and **Persistence**.
 
 ---
 
-### 1.2 Density-Based Spatial Clustering (DBSCAN)
-To group coplanar points belonging to the same orientation family into distinct physical planes, DSEpy uses **DBSCAN** (Density-Based Spatial Clustering of Applications with Noise) [1]. 
+## 1. From Orientation Families to Spatial Clusters
 
-DBSCAN is ideal for 3D geostructural analysis because:
-* It does not require pre-specifying the number of clusters.
-* It can discover clusters of arbitrary 3D shape and extent.
-* It effectively identifies and isolates spatial noise points (small non-representative clusters).
+In Stage 2, points are assigned to the closest reviewed principal pole when their normal is within the maximum angular threshold, $\theta_{\text{threshold}}$. This creates orientation families, but does not distinguish separate physical surfaces that share a similar orientation.
 
----
+In Stage 3, DSEPy processes each positive Discontinuity Set (DS) family independently, using that family's 3D point coordinates. A spatial cluster represents a dense, spatially connected patch within the family. Because family membership constrains orientation, these patches are often approximately planar, but clustering itself does not impose a plane equation or guarantee perfect planarity.
 
-### 1.3 3D Plane Equation Fitting
-Once points are grouped into a valid spatial cluster $c$, a 3D plane equation is fitted to represent the discontinuity surface geometry [1]:
-
-$$Ax + By + Cz + D = 0$$
-
-Where:
-* $\mathbf{n} = (A, B, C)$ is the unit normal vector of the fitted plane.
-* $D$ is the signed orthogonal distance from the origin $(0, 0, 0)$ to the plane:
-
-$$D = -(A \cdot x_0 + B \cdot y_0 + C \cdot z_0)$$
-
-Where $(x_0, y_0, z_0)$ is the centroid of the cluster point set.
+The resulting clusters are passed to the common plane-fitting pipeline. Small clusters, noise and points not assigned to an accepted cluster remain unclustered.
 
 ---
 
-## 2. Interactive GUI Workflow in DSEpy
+## 2. Clustering Methods
 
-Spatial clustering and plane fitting are executed within the **3. Spatial clustering and plane fitting** tab.
+### 2.1 DBSCAN
 
-![DSEpy Stage 3 Interface](https://github.com/user-attachments/assets/24ad2985-1fb4-4e78-a965-755b1e80f4f2)
-*DSEpy Stage 3 Interface: Spatial clustering parameters (left) and Cluster Planes Summary table (right).*
+DBSCAN (Density-Based Spatial Clustering of Applications with Noise) groups points according to their density at a single neighbourhood radius, $\epsilon$ [1]. It can find clusters without specifying their number in advance, and identifies points that do not belong to a sufficiently dense region as noise.
 
----
+DSEPy uses a **custom KDTree-based implementation**, not `sklearn.cluster.DBSCAN`. For each family, it estimates $\epsilon$ from the distances to the K-th nearest neighbour:
 
-### 2.1 DBSCAN Clustering Parameters
+1. The KDTree query requests $K+1$ neighbours because the point itself is included at distance zero.
+2. DSEPy takes the final distance from each query and forms the set of distinct distances, $U$.
+3. It calculates:
 
-* **K-th Neighbor ($K$) [Recommended: `4`]:** Specifies the $k$-nearest neighbor used to construct the distance distribution graph for automated neighborhood scale estimation.
-* **Sigma Multiplier ($k_{\text{sigma}}$) [Recommended: `2.0`]:** Multiplier applied to the standard deviation of local point distances to compute the search radius parameter ($\epsilon$) for DBSCAN. A value of `2.0` covers ~95% of local spatial dispersion.
-* **DBSCAN MinPts [Recommended: `4`]:** Minimum number of neighboring points required within radius $\epsilon$ to form a core dense region.
-* **Minimum Cluster Size (ppcluster) [Recommended: `100`]:** Minimum point threshold required for a cluster to be accepted as a valid structural plane. Small clusters below this threshold are automatically discarded as spatial noise.
+$$
+\epsilon = \operatorname{mean}(U) + k_{\text{sigma}}\,\operatorname{std}(U)
+$$
 
----
+The standard deviation is the population standard deviation. If $\epsilon$ is invalid or non-positive, DSEPy uses a small fallback radius.
 
-### 2.2 Plane Calculation & Refinement Options
+The distinct-distance calculation and this $\epsilon$ formula are DSEPy's parameter-estimation heuristic; they are not requirements of the DBSCAN algorithm itself. In particular, the multiplier should not be interpreted as a guaranteed confidence interval or as covering a fixed percentage of points.
 
-* **Coplanarity Merge ($k_{\text{sigmas}}$) [Recommended: `0.0` initially, then `1.0` – `2.0`]:** 
-  * **Concept:** Evaluates spatially separated clusters within the same family to determine if they lie on the exact same geometric 3D plane. If two adjacent patches share a common spatial plane within a normal tolerance scaled by $k_{\text{sigmas}}$, they are merged into a single continuous joint plane [1, 2].
-  * **Recommended Interactive Workflow:**
-    1. **Start with $k_{\text{sigmas}} = 0.0$:** Disables coplanarity merging to inspect the raw, unmerged spatial clusters first.
-    2. **Test $k_{\text{sigmas}} = 1.0$ to $2.0$:** Incrementally apply merging to join fragmented patches belonging to the same physical joint face.
-    3. **Visual Inspection:** Always inspect the resulting `Cluster id` scalar field in CloudCompare to verify that distinct parallel joints have not been incorrectly merged.
-  * **Data Dependencies & Over-Merging Risk:**
-    * The quality of merging depends on point cloud planarity, surface roughness, and how well the principal pole represents the set's orientations.
-    * **Warning on High Dispersion ($\sigma$):** If a family presents high angular variation / dispersion (large $\sigma$), the physical search distance calculated by $k \cdot \sigma$ becomes wide. In such cases, coplanarity merging can cause **over-merging**, erroneously joining distinct parallel joint surfaces that are close to each other.
-  * **Engineering Importance:** Coplanarity merging is **critical for accurate Set Normal Spacing calculations** downstream. Merging fragmented patches avoids artificially underestimating spacing, provided over-merging is carefully prevented through inspection.
+For the selected $\epsilon$, DBSCAN identifies core points with at least `MinPts` points in their neighbourhood. In DSEPy's implementation, that count includes the point itself. Neighbour-connected core points form clusters; border points can join a neighbouring cluster, and points not assigned to a cluster are noise.
 
-* **Fix Orientation (use pole normal):**
-  * **Concept:** Forces all fitted cluster planes within Discontinuity Set $J_k$ to adopt the exact unit normal vector $(A, B, C)$ of the family's mean principal pole.
-  * **Engineering Importance:** Fixing the orientation locks the normal direction across all clusters of a family, isolating parameter $D$ as the sole spatial variable representing parallel plane position along the normal axis.
+### 2.2 HDBSCAN
 
----
+HDBSCAN (Hierarchical Density-Based Spatial Clustering of Applications with Noise) evaluates density structure across multiple distance scales instead of relying on one global $\epsilon$. It builds a hierarchy from density-adjusted distances and selects clusters from that hierarchy [2, 3]. This can help when a family contains clusters with different densities, but it entails additional computation compared with single-scale DBSCAN.
 
-### 2.3 Cluster Sorting Options
+DSEPy uses `sklearn.cluster.HDBSCAN` from scikit-learn 1.3.0 or later. It runs separately on each family’s 3D coordinates. HDBSCAN does **not** use DBSCAN's K-th Neighbour or Sigma Multiplier controls.
 
-The **Sort Clusters by** dropdown defines the ordering criterion used to assign integer IDs (1, 2, 3...) to individual clusters within each discontinuity family:
+The scikit-learn implementation can use a KDTree for core-distance calculations when the data and metric support it. DSEPy selects `algorithm="auto"` and requests `n_jobs=-1` for parallel distance work. This may improve throughput, but does not make every stage parallel or guarantee DBSCAN-like runtime. HDBSCAN can still take considerably longer and use more memory on large families.
 
-* **Random:** Assigns cluster indices arbitrarily (a custom seed can be specified in *Random Seed* for reproducibility).
-* **Size:** Sorts clusters by total point count (Cluster 1 = largest surface area/point count).
-* **Position ($D$ parameter):** Sorts clusters sequentially along the family's normal vector direction based on their orthogonal distance $D$ from the origin.
+### 2.3 Noise and Cluster Labels
 
-> **Validation Tip:** Cluster sorting determines the color assignment when viewing the `Cluster id` scalar field in CloudCompare. Sorting by **Position ($D$)** creates a smooth, rainbow gradient along the thickness of the rock mass, making it easy to visually verify parallel joint bedding and spacing.
+The algorithms produce cluster labels that are normalized before plane fitting:
+
+- DBSCAN noise and HDBSCAN unassigned labels are mapped to DSEPy's `Cluster id (cl) = 0`.
+- Accepted clusters are assigned positive IDs.
+- A shared minimum-size check is applied before clusters enter the DSEPy plane pipeline.
+- A family with too few points for HDBSCAN's configured minimum values is treated as unclustered.
+
+Scikit-learn HDBSCAN's `min_samples` includes the point itself. This convention differs from the separate `hdbscan` package and should not be assumed to match its parameter values.
+
+Scikit-learn HDBSCAN also defaults to `allow_single_cluster=False`. DSEPy currently leaves this option at its library default, so a hierarchy consisting only of one cluster may be returned as noise rather than as a single accepted cluster.
 
 ---
 
-## 3. 3D Cluster Visualisation in CloudCompare
+## 3. Step 3 Parameters
 
-Upon clicking **Classify Point Cloud** / **Run Spatial Clustering**, DSEpy writes a new integer Scalar Field named `Cluster id` (or `cl`) directly to the active CloudCompare entity.
+The controls in **3. Spatial clustering and plane fitting** depend on the selected clustering method.
 
-![3D Point Cloud in CloudCompare color-coded by Cluster id](https://github.com/user-attachments/assets/ea799427-8d05-41cf-a18c-27bab5ae00c7)
-*3D Point Cloud in CloudCompare color-coded by the Cluster id scalar field, displaying individual spatial joint facets.*
+### 3.1 DBSCAN Parameters
 
----
+- **K-th Neighbour ($K$), default `4`:** Neighbour order used for DSEPy's family-specific $\epsilon$ estimate. Increasing it measures spacing at a broader neighbourhood scale.
+- **Sigma Multiplier ($k_{\text{sigma}}$), default `2.0`:** Multiplies the standard deviation in DSEPy's $\epsilon$ heuristic. A higher value usually increases the search radius and may join more points; a lower value may split clusters or classify more points as noise.
+- **DBSCAN MinPts, default `4`:** Minimum number of points in the $\epsilon$-neighbourhood for a core point. DSEPy counts the point itself.
+- **Minimum Cluster Size, default `100`:** Minimum number of points for a cluster to be accepted by DSEPy. Smaller clusters are left with `cl = 0`.
 
-### 3.1 Cluster Export Options
+K and `k_sigma` affect DSEPy's estimated $\epsilon$; MinPts controls DBSCAN core-point density. These parameters have different roles.
 
-To facilitate detailed manual inspection of individual joint planes:
+### 3.2 HDBSCAN Parameters
 
-* **Export one patch per DS family with Cluster id active:** Exports a unified point cloud for each family with the `Cluster id` scalar field pre-activated for quick scalar filtering in CloudCompare.
-* **Create separate cluster clouds:** Generates separate, individual point cloud sub-entities for every detected cluster in the CloudCompare database tree (`DBTree`), allowing individual facets to be toggled, isolated, or measured independently.
+- **Min Samples, default `4`:** Controls the density conservatism used in HDBSCAN's core distances. Larger values generally make clustering more conservative and can classify more points as noise. This is not mathematically equivalent to DBSCAN MinPts.
+- **Minimum Cluster Size, default `100`:** Passed to HDBSCAN as `min_cluster_size`, and also checked by DSEPy before clusters enter the shared pipeline.
+- **Cluster Selection:**
+  - **EOM:** Excess of Mass selection; favours clusters that persist across a broad range of density levels.
+  - **Leaf:** Selects hierarchy leaves, generally producing finer-grained clusters.
 
----
+HDBSCAN Min Samples does not control the minimum number of points in the final cluster; that role belongs to Minimum Cluster Size.
 
-## 4. Facet Fitting & Geometric Shapes
+### 3.3 Shared Plane and Output Parameters
 
-DSEpy can fit synthetic 3D geometric facet polygons to each isolated spatial cluster [1, 2]. These facets simplify point cloud geometry into clean 3D CAD/GIS surfaces suitable for slope stability modeling, block kinematic analysis, or fracture network generation.
+- **Coplanarity Merge (`k_sigmas`):** If greater than zero and **Fix Orientation** is enabled, DSEPy tests whether separated clusters in a family can be merged into one plane.
+- **Fix Orientation (use pole normal):** Uses the reviewed family-pole normal for the plane normal. When disabled, DSEPy uses the cluster's PCA/SVD best-fit normal.
+- **Sort Clusters by:** Orders the final cluster IDs by size, signed plane offset $D$, or random order.
+- **Random Seed:** Controls reproducibility when random cluster ordering is selected.
+- **Export one patch per DS family with Cluster ID active:** Creates a family point-cloud copy with the cluster scalar field active.
+- **Create separate cluster clouds:** Adds a separate point-cloud child for each final cluster.
+- **Facet shape:** Selects the geometry used when creating facet meshes.
 
-![CloudCompare Facet Shapes Overlay](https://github.com/user-attachments/assets/e3804313-5399-4ccb-8958-a8f367046379)
-*3D Disk facet shapes fitted to individual spatial clusters and exported directly into CloudCompare.*
-
----
-
-### 4.1 Supported Facet Shapes
-
-Using the **Facet shape** dropdown, users can choose from four geometry fitting models:
-
-1. **Convex Hull:** Generates a 2D convex polygon bounding the outer perimeter points of the cluster projected onto the fitted plane. Preserves true exposed surface boundaries.
-2. **Rectangle:** Fits a minimum bounding rectangle aligned with the principal axes of the point cluster.
-3. **Disk:** Fits a circular 3D disk centered at the cluster centroid with a radius equal to the maximum extent of the point cluster.
-4. **Ellipse:** Fits an equivalent 3D ellipse reflecting the major and minor axis aspect ratios of the cluster spatial distribution.
-
-When executed, DSEpy automatically organizes the generated facets into structured subfolders grouped by discontinuity family (e.g., `DSE_Cluster_facets_disk_123456/J1`, `/J2`, `/J3`), allowing direct export to 3D CAD formats or civil engineering analysis software.
+The selected clustering method does not change these shared parameters or downstream options.
 
 ---
 
-## 5. Interface Parameter Reference
+## 4. Plane Fitting and Coplanarity
 
-| Parameter | Recommended Value | Description |
-| :--- | :--- | :--- |
-| **K-th Neighbor ($K$)** | `4` | Neighbor count used to calculate local point distance graphs. |
-| **Sigma Multiplier ($k_{\text{sigma}}$)** | `2.0` | Multiplier for determining DBSCAN spatial search radius $\epsilon$. |
-| **DBSCAN MinPts** | `4` | Minimum points required to establish a dense cluster core. |
-| **Minimum Cluster Size** | `100` | Minimum point threshold for a valid cluster facet. Clusters below are discarded as spatial noise. |
-| **Coplanarity Merge** | `0.0` initially <br> `1.0` – `2.0` (refinement) | Tolerance multiplier ($k_{\text{sigmas}}$) to merge coplanar patches. Set to `0.0` first for visual inspection; use caution when angular dispersion ($\sigma$) is high to avoid over-merging parallel planes. |
-| **Fix Orientation** | `Checked` | Forces cluster plane normals to equal the principal set pole orientation vector. |
-| **Sort Clusters by** | `Position (D)` or `Size` | Ordering logic used for assigning `Cluster id` values and color ramps. |
-| **Facet Shape** | `Disk / Convex` | Geometry type used to reconstruct planar 3D facets for exported joint sets. |
+For each accepted cluster, DSEPy calculates its centroid and fits a plane. With **Fix Orientation** enabled, the family pole supplies the plane's unit normal, $\mathbf{n}=(A,B,C)$. Otherwise, the normal is the least-variance direction from an SVD/PCA fit to the cluster points.
+
+The plane equation is:
+
+$$
+Ax + By + Cz + D = 0
+$$
+
+For centroid $(x_0,y_0,z_0)$:
+
+$$
+D = -(Ax_0 + By_0 + Cz_0)
+$$
+
+When orientation is fixed, DSEPy can test whether two clusters lie on the same plane using their signed offsets and residual spreads:
+
+$$
+\frac{|D_i-D_j|}{\sigma_i+\sigma_j} \leq k_{\text{sigmas}}
+$$
+
+Here $\sigma_i$ and $\sigma_j$ are the clusters' spatial plane-residual spreads. They are **not angular dispersions**. Clusters connected by this test are merged and their plane information is recalculated.
+
+A larger merge threshold allows more separated patches to merge. Because the tolerance scales with the residual spreads, high residual spread can also make over-merging more likely. Inspect the result before using it for spacing analysis.
+
+Coplanarity merging is disabled when its threshold is zero and is skipped when Fix Orientation is disabled. A family containing only one cluster is handled without attempting a multi-cluster merge.
 
 ---
 
-## 🔗 Next Steps
+## 5. Results and CloudCompare Fields
 
-Once spatial clustering is complete, evaluate the visual quality of the isolated facets:
-* **To refine set identification:** Return to [Stereonet & Poles](Stereonet-%26-Poles) to adjust principal pole orientations or classification thresholds.
-* **To compute geomechanical parameters:** Proceed directly to [Normal Set Spacing](Normal-Set-Spacing) and/or [Discontinuity Persistence](Persistence).
-* **Overview:** Review the entire process in [Workflow Overview](Workflow-Overview).
+After clustering, plane fitting and optional coplanarity merging, DSEPy assigns consecutive positive cluster IDs within each family. Noise and rejected points remain `cl = 0`.
+
+DSEPy writes these final scalar fields to the active CloudCompare cloud:
+
+- `Cluster id (cl)`: final cluster ID; zero means unassigned.
+- `A`, `B`, `C`, `D`: fitted plane coefficients.
+- `sigma`: spatial plane-residual spread.
+
+DSEPy also retains the original cluster and plane fields used for roughness auditing. The selected algorithm changes the initial labels only; the subsequent plane, merge and output pipeline is shared.
+
+---
+
+## 6. Facet Geometry and Export
+
+Facet creation builds planar mesh objects from valid final clusters and adds them to the CloudCompare database tree. It does not automatically export CAD/GIS files.
+
+Available facet shapes are:
+
+1. **Convex:** Convex hull of the cluster projected onto its fitted plane.
+2. **Rectangle:** Rectangle aligned with the principal axes of the projected points and sized to enclose them.
+3. **Disk:** Circular boundary centred on the projected cluster, with radius reaching its most distant point.
+4. **Ellipse:** Elliptical boundary aligned with the projected principal axes and expanded to enclose the cluster.
+
+Use **Create Cluster Facets** after a successful clustering and plane-fitting run. Optional family and individual-cluster point-cloud copies are controlled separately in Facet Export.
+
+---
+
+## 7. Practical Guidance and Performance
+
+- Run clustering on the intended classified cloud and inspect `Cluster id (cl)` in CloudCompare.
+- Start with the default values, then adjust only the parameters for the selected method.
+- DBSCAN uses DSEPy's custom KDTree implementation and a single estimated $\epsilon$ per family. HDBSCAN constructs a multi-scale hierarchy and can be substantially slower on large families.
+- HDBSCAN runs independently per family. Progress reports identify the current family, but scikit-learn's `fit_predict` call cannot be interrupted internally; cancellation is handled after that fit returns.
+- `n_jobs=-1` asks scikit-learn to use all available processors for supported distance calculations. It can increase resource contention and does not guarantee a speed-up on every dataset.
+- Avoid treating the two methods' parameter values or cluster results as directly equivalent. Compare them using the same family data, inspect noise and cluster boundaries, and record the selected method and parameters.
 
 ---
 
 ## References
 
-1. **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass joints recognition from 3D point clouds*. Computers & Geosciences, 68, 38–52. [https://doi.org/10.1016/j.cageo.2014.03.014](https://doi.org/10.1016/j.cageo.2014.03.014)
-2. **Riquelme, A.** (2015). *Uso de nubes de puntos 3D para identificación y caracterización de familias de discontinuidades planas en afloramientos rocosos y evaluación de la calidad geomecánica* (Doctoral dissertation, Universidad de Alicante). RUA Repository: [https://rua.ua.es/entities/publication/78d254b9-1a7b-49b1-a35a-c0edbdeeb225](https://rua.ua.es/entities/publication/78d254b9-1a7b-49b1-a35a-c0edbdeeb225)
+1. Ester, M., Kriegel, H.-P., Sander, J., & Xu, X. (1996). “A Density-Based Algorithm for Discovering Clusters in Large Spatial Databases with Noise.” *Proceedings of the Second International Conference on Knowledge Discovery and Data Mining (KDD-96)*, 226–231.
+2. Campello, R. J. G. B., Moulavi, D., & Sander, J. (2013). “Density-Based Clustering Based on Hierarchical Density Estimates.” *Advances in Knowledge Discovery and Data Mining (PAKDD 2013)*, Lecture Notes in Computer Science, 7819, 160–172. https://doi.org/10.1007/978-3-642-37456-2_14
+3. Campello, R. J. G. B., Moulavi, D., Zimek, A., & Sander, J. (2015). “Hierarchical Density Estimates for Data Clustering, Visualization, and Outlier Detection.” *ACM Transactions on Knowledge Discovery from Data*, 10(1), Article 5, 1–51. https://doi.org/10.1145/2733381
+4. Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M. (2014). “A New Approach for Semi-Automatic Rock Mass Joints Recognition from 3D Point Clouds.” *Computers & Geosciences*, 68, 38–52. https://doi.org/10.1016/j.cageo.2014.03.014
+5. scikit-learn developers. “`sklearn.cluster.HDBSCAN` API reference.” https://scikit-learn.org/stable/modules/generated/sklearn.cluster.HDBSCAN.html
