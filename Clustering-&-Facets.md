@@ -4,6 +4,7 @@ Stage 3 separates each classified discontinuity family into spatially coherent p
 
 After inspecting the results, you can return to **Stereonet & Poles** to refine the poles or classification, or continue with **Normal Spacing** and **Persistence**.
 
+
 ---
 
 ## 1. From Orientation Families to Spatial Clusters
@@ -13,6 +14,8 @@ In Stage 2, points are assigned to the closest reviewed principal pole when thei
 In Stage 3, DSEPy processes each positive Discontinuity Set (DS) family independently, using that family's 3D point coordinates. A spatial cluster represents a dense, spatially connected patch within the family. Because family membership constrains orientation, these patches are often approximately planar, but clustering itself does not impose a plane equation or guarantee perfect planarity.
 
 The resulting clusters are passed to the common plane-fitting pipeline. Small clusters, noise and points not assigned to an accepted cluster remain unclustered.
+
+<img width="1162" height="834" alt="Wiki_cluster_01_ventana" src="https://github.com/user-attachments/assets/bb3851fd-e5f6-4a0d-bdaf-af9a8bdaf750" />
 
 ---
 
