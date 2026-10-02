@@ -16,13 +16,22 @@ In Stage 3, DSEPy processes each positive Discontinuity Set (DS) family independ
 The resulting clusters are passed to the common plane-fitting pipeline. Small clusters, noise and points not assigned to an accepted cluster remain unclustered.
 
 ![Wiki_cluster_01_ventana](https://github.com/user-attachments/assets/bb3851fd-e5f6-4a0d-bdaf-af9a8bdaf750)
+<p align="center">
+  <img style="max-width: 100%; height: auto;" alt="Wiki_cluster_01_ventana" src="https://github.com/user-attachments/assets/bb3851fd-e5f6-4a0d-bdaf-af9a8bdaf750" />
+  <br>
+  <sub><strong>Figure 1.</strong> DSEPy Stage 3 user interface panel for spatial clustering parameter configuration, algorithm selection, and plane-fitting summary table.</sub>
+</p>
 
 ---
 
 ## 2. Clustering Methods
 
 ![Wiki_cluster_02_explicacionmetodo](https://github.com/user-attachments/assets/e69e1a11-7615-446d-8e02-4b70f0581ad9)
-
+<p align="center">
+  <img style="max-width: 100%; height: auto;" alt="Wiki_cluster_02_explicacionmetodo" src="https://github.com/user-attachments/assets/e69e1a11-7615-446d-8e02-4b70f0581ad9" />
+  <br>
+  <sub><strong>Figure 2.</strong> Methodological comparative evaluation between DBSCAN and HDBSCAN algorithms within DSEPy, detailing density evaluation, parameter roles, and downstream point-cloud classification and discontinuity analyses.</sub>
+</p>
 
 ### 2.1 DBSCAN
 
@@ -160,6 +169,11 @@ Available facet shapes are:
 Use **Create Cluster Facets** after a successful clustering and plane-fitting run. Optional family and individual-cluster point-cloud copies are controlled separately in Facet Export.
 
 ![Wiki_cluster_03_facetas](https://github.com/user-attachments/assets/f93700fc-d7a3-4135-b44d-b740cbebee19)
+<p align="center">
+  <img style="max-width: 100%; height: auto;" alt="Wiki_cluster_03_facetas" src="https://github.com/user-attachments/assets/f93700fc-d7a3-4135-b44d-b740cbebee19" />
+  <br>
+  <sub><strong>Figure 3.</strong> CloudCompare 3D visualization displaying the original registered point cloud (left) alongside extracted planar 3D facets grouped by discontinuity families (right).</sub>
+</p>
 
 ---
 
