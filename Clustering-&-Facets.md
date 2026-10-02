@@ -28,9 +28,7 @@ DSEPy uses a **custom KDTree-based implementation**, not `sklearn.cluster.DBSCAN
 2. DSEPy takes the final distance from each query and forms the set of distinct distances, $U$.
 3. It calculates:
 
-$$
-\epsilon = \operatorname{mean}(U) + k_{\text{sigma}}\,\operatorname{std}(U)
-$$
+`epsilon = mean(U) + k_sigma * std(U)`
 
 The standard deviation is the population standard deviation. If $\epsilon$ is invalid or non-positive, DSEPy uses a small fallback radius.
 
