@@ -23,23 +23,116 @@ When $N_z > 0$ (upper-hemisphere vector), the vector is inverted ($\mathbf{n} \t
 
 DSEpy supports three lower-hemisphere projection methods. The custom stereonet grid (*falsilla*) is specifically designed to allow structural geologists to read planar orientations (Dip Direction and Dip Angle) directly from the visual position of each pole on the plot.
 
-1. **Equal-Area Projection:**
+1. **Equal-Area Projection (Schmidt Net):**
    * **Mathematical Formulation:**
-     $$R_{\text{Equal-area}} = \sqrt{2} \cdot \sin\left(\frac{\beta}{2}\right)$$
-   * **Characteristics:** Preserves area ratios across the projection disk. Essential for statistical density estimation without spatial distortion.
+     $$
+     r_{\text{Equal-area}}=\sqrt{2}\sin\left(\frac{\beta}{2}\right)
+     $$
+   * **Characteristics:** Preserves area ratios throughout the stereogram. This property makes it the preferred projection for density estimation, contour generation and statistical orientation analysis.
 
-2. **Equal-Angle Projection:**
+2. **Equal-Angle Projection (Wulff Net):**
    * **Mathematical Formulation:**
-     $$R_{\text{Equal-angle}} = \tan\left(\frac{\beta}{2}\right)$$
-   * **Characteristics:** Preserves true angular relationships between intersecting structural planes and normal vectors.
+     $$
+     r_{\text{Equal-angle}}=\tan\left(\frac{\beta}{2}\right)
+     $$
+   * **Characteristics:** Preserves angular relationships between lines and planes. It is particularly useful for analysing geometrical relationships such as plane intersections and fold geometries.
 
-3. **Equal-Proportion Projection:**
+3. **Equal-Proportion Projection (DSEpy):**
    * **Mathematical Formulation:**
-     $$R_{\text{Equal-proportion}} = \frac{\beta}{90^\circ}$$
-   * **Characteristics:** A direct linear mapping where the radial distance $R \in [0, 1]$ from the stereogram center to the pole is directly proportional to the Dip Angle $\beta$ (the spherical arc distance from the zenith/nadir to the normal vector intersection). This preserves constant radial spacing per degree of dip across the entire grid.
+     $$
+     r_{\text{Equal-proportion}}=\frac{\beta}{90^\circ}
+     $$
+   * **Characteristics:** Implements a direct linear relationship between Dip Angle and stereogram radius. Each degree of dip corresponds to a constant radial increment, making stereonet interpretation particularly intuitive for engineering applications, teaching and rapid visual assessment.
 
 <img src="https://github.com/user-attachments/assets/865af367-312a-4532-b4b4-43cc3938e635" alt="fig2_projections_comparison" width="100%" />
-*Comparison of orientation projections in DSEpy.*
+
+*Comparison of orientation projections in DSEpy using Equal-Area, Equal-Angle and Equal-Proportion stereographic representations.*
+
+#### Geometrical Interpretation of the Projection Equations
+
+The previous figure illustrates the final appearance of the stereogram. The following diagrams show the geometrical construction used to obtain the stereographic radius \(r\) from a pole located on the lower reference hemisphere.
+
+##### Example 1: Pole with Dip Angle β = 45°
+
+For a pole corresponding to a dip angle of 45°, each projection method produces a different radial distance from the stereogram centre while representing exactly the same orientation.
+
+Wiki_projection_types_45.png
+
+*Geometrical comparison of Equal-Angle, Equal-Area and Equal-Proportion projections for a pole with β = 45°.*
+
+For this example:
+
+$$
+r_{\text{Equal-angle}}
+=
+\tan(22.5^\circ)
+\approx 0.414
+$$
+
+$$
+r_{\text{Equal-proportion}}
+=
+\frac{45^\circ}{90^\circ}
+=
+0.500
+$$
+
+$$
+r_{\text{Equal-area}}
+=
+\sqrt{2}\sin(22.5^\circ)
+\approx 0.541
+$$
+
+Therefore:
+
+$$
+r_{\text{Equal-angle}}
+<
+r_{\text{Equal-proportion}}
+<
+r_{\text{Equal-area}}
+$$
+
+showing the different radial scaling behaviour of the three projection systems implemented in DSEpy.
+
+##### Example 2: Limiting Case (β = 90°)
+
+When a pole reaches the maximum possible dip angle, all projection methods place the pole on the stereogram perimeter. This demonstrates that the Equal-Proportion projection remains fully compatible with conventional stereonet geometry while introducing a linear angular-to-radial relationship.
+
+Wiki_projection_types_90.png
+
+*Geometrical comparison for β = 90°. All projection methods place the pole on the stereogram boundary.*
+
+For β = 90°:
+
+$$
+r_{\text{Equal-angle}}
+=
+\tan(45^\circ)
+=
+1
+$$
+
+$$
+r_{\text{Equal-area}}
+=
+\sqrt{2}\sin(45^\circ)
+=
+1
+$$
+
+$$
+r_{\text{Equal-proportion}}
+=
+\frac{90^\circ}{90^\circ}
+=
+1
+$$
+
+Thus, all three projections converge at the stereogram perimeter while maintaining different radial distributions within the interior of the stereogram.
+
+A key characteristic of the Equal-Proportion projection is that equal increments in Dip Angle correspond to equal increments in stereogram radius. Consequently, radial distances can be interpreted directly in angular terms, simplifying the visual estimation of discontinuity orientations while preserving compatibility with conventional lower-hemisphere stereographic representations.
 
 ---
 
