@@ -25,23 +25,17 @@ DSEpy supports three lower-hemisphere projection methods. The custom stereonet g
 
 1. **Equal-Area Projection (Schmidt Net):**
    * **Mathematical Formulation:**
-     $$
-     r_{\text{Equal-area}}=\sqrt{2}\sin\left(\frac{\beta}{2}\right)
-     $$
+     $$r_{\text{Equal-area}} = \sqrt{2}\sin\left(\frac{\beta}{2}\right)$$
    * **Characteristics:** Preserves area ratios throughout the stereogram. This property makes it the preferred projection for density estimation, contour generation and statistical orientation analysis.
 
 2. **Equal-Angle Projection (Wulff Net):**
    * **Mathematical Formulation:**
-     $$
-     r_{\text{Equal-angle}}=\tan\left(\frac{\beta}{2}\right)
-     $$
+     $$r_{\text{Equal-angle}} = \tan\left(\frac{\beta}{2}\right)$$
    * **Characteristics:** Preserves angular relationships between lines and planes. It is particularly useful for analysing geometrical relationships such as plane intersections and fold geometries.
 
 3. **Equal-Proportion Projection (DSEpy):**
    * **Mathematical Formulation:**
-     $$
-     r_{\text{Equal-proportion}}=\frac{\beta}{90^\circ}
-     $$
+     $$r_{\text{Equal-proportion}} = \frac{\beta}{90^\circ}$$
    * **Characteristics:** Implements a direct linear relationship between Dip Angle and stereogram radius. Each degree of dip corresponds to a constant radial increment, making stereonet interpretation particularly intuitive for engineering applications, teaching and rapid visual assessment.
 
 <img src="https://github.com/user-attachments/assets/865af367-312a-4532-b4b4-43cc3938e635" alt="fig2_projections_comparison" width="100%" />
@@ -50,7 +44,7 @@ DSEpy supports three lower-hemisphere projection methods. The custom stereonet g
 
 #### Geometrical Interpretation of the Projection Equations
 
-The previous figure illustrates the final appearance of the stereogram. The following diagrams show the geometrical construction used to obtain the stereographic radius \(r\) from a pole located on the lower reference hemisphere.
+The previous figure illustrates the final appearance of each stereographic projection. The following figures show the geometrical construction used to obtain the stereographic radius $r$ from a pole located on the lower reference hemisphere.
 
 ##### Example 1: Pole with Dip Angle β = 45°
 
@@ -62,37 +56,15 @@ Wiki_projection_types_45.png
 
 For this example:
 
-$$
-r_{\text{Equal-angle}}
-=
-\tan(22.5^\circ)
-\approx 0.414
-$$
+$$r_{\text{Equal-angle}} = \tan(22.5^\circ) \approx 0.414$$
 
-$$
-r_{\text{Equal-proportion}}
-=
-\frac{45^\circ}{90^\circ}
-=
-0.500
-$$
+$$r_{\text{Equal-proportion}} = \frac{45^\circ}{90^\circ} = 0.500$$
 
-$$
-r_{\text{Equal-area}}
-=
-\sqrt{2}\sin(22.5^\circ)
-\approx 0.541
-$$
+$$r_{\text{Equal-area}} = \sqrt{2}\sin(22.5^\circ) \approx 0.541$$
 
 Therefore:
 
-$$
-r_{\text{Equal-angle}}
-<
-r_{\text{Equal-proportion}}
-<
-r_{\text{Equal-area}}
-$$
+$$r_{\text{Equal-angle}} < r_{\text{Equal-proportion}} < r_{\text{Equal-area}}$$
 
 showing the different radial scaling behaviour of the three projection systems implemented in DSEpy.
 
@@ -106,29 +78,11 @@ Wiki_projection_types_90.png
 
 For β = 90°:
 
-$$
-r_{\text{Equal-angle}}
-=
-\tan(45^\circ)
-=
-1
-$$
+$$r_{\text{Equal-angle}} = \tan(45^\circ) = 1$$
 
-$$
-r_{\text{Equal-area}}
-=
-\sqrt{2}\sin(45^\circ)
-=
-1
-$$
+$$r_{\text{Equal-area}} = \sqrt{2}\sin(45^\circ) = 1$$
 
-$$
-r_{\text{Equal-proportion}}
-=
-\frac{90^\circ}{90^\circ}
-=
-1
-$$
+$$r_{\text{Equal-proportion}} = \frac{90^\circ}{90^\circ} = 1$$
 
 Thus, all three projections converge at the stereogram perimeter while maintaining different radial distributions within the interior of the stereogram.
 
