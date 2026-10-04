@@ -50,7 +50,8 @@ The previous figure illustrates the final appearance of each stereographic proje
 
 For a pole corresponding to a dip angle of 45°, each projection method produces a different radial distance from the stereogram centre while representing exactly the same orientation.
 
-Wiki_projection_types_45.png
+<img width="100%"  alt="fig2_projection_geometry_beta45" src="https://github.com/user-attachments/assets/47314902-8dbf-4548-9889-33b15cf677fc" />
+
 
 *Geometrical comparison of Equal-Angle, Equal-Area and Equal-Proportion projections for a pole with β = 45°.*
 
@@ -72,7 +73,10 @@ showing the different radial scaling behaviour of the three projection systems i
 
 When a pole reaches the maximum possible dip angle, all projection methods place the pole on the stereogram perimeter. This demonstrates that the Equal-Proportion projection remains fully compatible with conventional stereonet geometry while introducing a linear angular-to-radial relationship.
 
-Wiki_projection_types_90.png
+<img src="https://github.com/user-attachments/assets/ce506a3a-96b8-497b-97ee-8710530059b4"
+     alt="fig3_projection_geometry_beta90"
+     width="100%" />
+
 
 *Geometrical comparison for β = 90°. All projection methods place the pole on the stereogram boundary.*
 
