@@ -47,61 +47,61 @@ The optimisation dialog is structured into parameter setup controls, a real-time
 ## 3. Detailed Description of Available Colour Spaces
 
 DSE projects normal vectors onto a lower-hemisphere stereographic projection overlaid with a polar grid (**Riquelme stereonet overlay / falsilla**):
-* **Azimuth / Dip Direction ($\alpha \in [0^\circ, 360^\circ]$):** Derived from polar coordinate angle $h = \text{arctan2}(y, x)$.
-* **Dip Angle ($\beta \in [0^\circ, 90^\circ]$):** Derived from radial distance $r = \sqrt{x^2 + y^2} \in [0, 1]$, where $r = \beta / 90^\circ$.
+- **Azimuth / Dip Direction ($\alpha \in [0^\circ, 360^\circ]$):** Derived from polar coordinate angle $h = \text{arctan2}(y, x)$.
+- **Dip Angle ($\beta \in [0^\circ, 90^\circ]$):** Derived from radial distance $r = \sqrt{x^2 + y^2} \in [0, 1]$, where $r = \beta / 90^\circ$.
 
 ![Comparison of available cylindrical colour spaces](https://github.com/user-attachments/assets/6a8cb9a6-66b5-4a74-98aa-8af2f13ac40d)
 *Comparison of available cylindrical colour spaces projected onto stereographic polar grids: HSV, CIELAB, CIELCH, CIELCHMod, OKLCH, and HSLuv.*
 
 
 ### (a) HSV (Hue, Saturation, Value)
-* **Overview:** Standard cylindrical coordinate model derived from sRGB color space.
-* **Mathematical Formulation:**
+- **Overview:** Standard cylindrical coordinate model derived from sRGB color space.
+- **Mathematical Formulation:**
   * **Hue ($H$):** $H = h / (2\pi) \in [0, 1]$
   * **Saturation ($S$):** $S = r \in [0, 1]$
   * **Value ($V$):** $V = \text{GUI Lightness} / 100.0$
-* **Characteristics:** Computationally trivial and fast, but **perceptually highly non-uniform**. Human vision naturally perceives pure yellows and greens as significantly brighter than pure blues, introducing artificial brightness highlights across orientation data.
+- **Characteristics:** Computationally trivial and fast, but **perceptually highly non-uniform**. Human vision naturally perceives pure yellows and greens as significantly brighter than pure blues, introducing artificial brightness highlights across orientation data.
 
 ### (b) CIELAB (CIE $L^*a^*b^*$)
-* **Overview:** Perceptually uniform $L^*a^*b^*$ colour space established by the CIE in 1976.
-* **Mathematical Formulation:**
+- **Overview:** Perceptually uniform $L^*a^*b^*$ colour space established by the CIE in 1976.
+- **Mathematical Formulation:**
   * **Lightness ($L^*$):** $L^* = \text{GUI Lightness}$
   * **Chroma ($C^*$):** $C^* = 100.0 \cdot r$
   * **Chromatic Coordinates:** $a^* = C^* \cos(h)$, $b^* = C^* \sin(h)$
-* **Characteristics:** Transforms Cartesian coordinate offsets directly to chromatic axes. To handle out-of-gamut values outside physical sRGB limits, DSE performs binary-search gamut mapping that reduces chroma while strictly preserving lightness and hue angle.
+- **Characteristics:** Transforms Cartesian coordinate offsets directly to chromatic axes. To handle out-of-gamut values outside physical sRGB limits, DSE performs binary-search gamut mapping that reduces chroma while strictly preserving lightness and hue angle.
 
 ### (c) CIELCH (CIE $L^*C^*h^\circ$)
-* **Overview:** Cylindrical polar representation of CIELAB decoupling orientation into Hue angle and Chroma.
-* **Mathematical Formulation:**
+- **Overview:** Cylindrical polar representation of CIELAB decoupling orientation into Hue angle and Chroma.
+- **Mathematical Formulation:**
   * **Lightness ($L^*$):** $L^* = \text{GUI Lightness}$
   * **Chroma ($C^*$):** $C^* = 85.0 \cdot r$
   * **Hue Angle ($h$):** $h = \text{arctan2}(y, x)$
-* **Characteristics:** Maximum chroma is scaled to $85.0$ to avoid aggressive gamut clipping on saturated primaries, providing a predictable linear progression from center to disk edge.
+- **Characteristics:** Maximum chroma is scaled to $85.0$ to avoid aggressive gamut clipping on saturated primaries, providing a predictable linear progression from center to disk edge.
 
 ### (d) CIELCHMod (Modified CIELCH)
-* **Overview:** Custom color space designed specifically for structural geology in DSE to maximize visual contrast on steep-to-subvertical joint sets ($\beta > 70^\circ$).
-* **Mathematical Formulation:**
+- **Overview:** Custom color space designed specifically for structural geology in DSE to maximize visual contrast on steep-to-subvertical joint sets ($\beta > 70^\circ$).
+- **Mathematical Formulation:**
   * **Chroma ($C^*$):** $C^* = 100.0 \cdot r$
   * **Hue Angle ($h$):** $h = \text{arctan2}(y, x)$
   * **Variable Lightness ($L^*$):**
     $$L^*(r) = 50.0 + r \cdot (\text{GUI Lightness} - 50.0)$$
-* **Operational Effect:** Lightness scales dynamically from a neutral grey ($L^*=50.0$) at the center pole ($r=0$) to the target lightness level at the outer circle boundary ($r=1$). This provides high contrast for steep subvertical planes while maintaining uniform chroma scaling.
+- **Operational Effect:** Lightness scales dynamically from a neutral grey ($L^*=50.0$) at the center pole ($r=0$) to the target lightness level at the outer circle boundary ($r=1$). This provides high contrast for steep subvertical planes while maintaining uniform chroma scaling.
 
 ### (e) OKLCH
-* **Overview:** Polar representation of the modern Oklab perceptual color space (Ottosson, 2020).
-* **Mathematical Formulation:**
+- **Overview:** Polar representation of the modern Oklab perceptual color space (Ottosson, 2020).
+- **Mathematical Formulation:**
   * **Lightness ($L$):** $L = \text{GUI Lightness} / 100.0$
   * **Chroma ($C$):** $C = 0.38 \cdot r$
   * **Hue Angle ($h$):** $h = \text{arctan2}(y, x)$
-* **Characteristics:** State-of-the-art perceptual uniformity. Unlike CIELAB, OKLCH completely eliminates hue-shift artifacts (such as blue shifting towards purple as chroma increases), making it the gold standard for high-precision scientific figures.
+- **Characteristics:** State-of-the-art perceptual uniformity. Unlike CIELAB, OKLCH completely eliminates hue-shift artifacts (such as blue shifting towards purple as chroma increases), making it the gold standard for high-precision scientific figures.
 
 ### (f) HSLuv
-* **Overview:** Perceptual adaptation of HSL constructed over CIELCH with normalized display gamut boundaries.
-* **Mathematical Formulation:**
+- **Overview:** Perceptual adaptation of HSL constructed over CIELCH with normalized display gamut boundaries.
+- **Mathematical Formulation:**
   * **Lightness ($L^*$):** $L^* = \text{GUI Lightness}$
   * **Normalized Saturation ($S$):** $S = r \in [0, 1]$
   * **Chroma Scaling:** Evaluates maximum reachable gamut boundary $C_{\max}(h, L^*)$ per hue direction via binary search, then sets $C(r, h) = r \cdot C_{\max}(h, L^*)$.
-* **Characteristics:** Prevents abrupt color saturation clipping at monitor boundaries, ensuring smooth, even contrast transitions regardless of hue direction.
+- **Characteristics:** Prevents abrupt color saturation clipping at monitor boundaries, ensuring smooth, even contrast transitions regardless of hue direction.
 
 ---
 
@@ -120,8 +120,8 @@ DSE projects normal vectors onto a lower-hemisphere stereographic projection ove
 
 ## 4. Optimisation Results & Manual Angle Editing
 
-* **Calculated Angles Panel:** Displays the Euler rotation angles $(\theta_1, \theta_2, \theta_3)$ in degrees ($^\circ$) and the resulting **Objective value**.
-* **Manual Editing:** Users can directly type or edit custom rotation angles into the input fields and click **Apply angles** to evaluate specific rotations without running the Genetic Algorithm.
+- **Calculated Angles Panel:** Displays the Euler rotation angles $(\theta_1, \theta_2, \theta_3)$ in degrees ($^\circ$) and the resulting **Objective value**.
+- **Manual Editing:** Users can directly type or edit custom rotation angles into the input fields and click **Apply angles** to evaluate specific rotations without running the Genetic Algorithm.
 
 ### Action Toolbar (Bottom Controls)
 
@@ -175,62 +175,72 @@ When converting polar coordinates to perceptual colour spaces (CIELAB, CIELCH, O
 
 ---
 
-## 7. Example
+## 7. Example Case Study
 
-En este ejemplo vamos a mostarar una aplicación práctica de la codificación de colores sobre una nube de puntos. La nube de puntos en cuestión es la mostrada en esta figura. Se trata de una nube de puntos escaneada con un láser, y vemos el color de la intensida en escala de grises.
+This section illustrates a step-by-step practical application of color optimization on a terrestrial laser scanning (TLS) point cloud acquired from a rock slope.
+
+### 1. Initial Data and Pole Distribution
+
+The original 3D point cloud rendered with grayscale laser intensity reveals the surface morphology:
+
 <img width="auto" alt="Vista 3D bn" src="https://github.com/user-attachments/assets/d8a2bae8-32fc-4f96-8efd-5c4c6ee0e5fc" />
+*3D point cloud rendered using grayscale laser intensity.*
 
-Los polos de los vectores normales son estos:
+Calculating the unit normal vectors yields the following unrotated pole distribution on a lower-hemisphere stereographic projection:
+
 <img width="auto" alt="Figure_1" src="https://github.com/user-attachments/assets/0c2f826c-46a5-45cc-8cca-19d548845095" />
+*Unrotated normal vector poles projected onto the stereonet.*
 
-Si asignamos colores con el mapa HSV tenemos lo siguiente, y vemos que las superficies subverticales tienen cambio de color alternando en los bordes del estereograma. 
+### 2. Standard HSV Mapping Discontinuities
+
+Mapping normal vectors directly to a standard unrotated HSV color wheel highlights the boundary singularity issue. Subvertical joint sets ($\beta \approx 90^\circ$) lie directly along the edge of the stereonet ($\beta = 90^\circ$). Small local variations in orientation cause poles of the same joint family to split across opposite sides of the projection circle, resulting in sharp, artificial color jumps across continuous rock faces:
 
 <img width="auto" alt="Vista 3D hsv" src="https://github.com/user-attachments/assets/e3e3271f-b6cd-4b13-85b0-261125441f6b" />
+*3D point cloud colored with standard HSV, exhibiting severe boundary color splitting on subvertical planar structures.*
 
-Estos son los polos con colores según el HSV:
+This boundary phenomenon is equally evident in both the colored pole distribution and its corresponding spherical density plot:
+
 <img width="auto" alt="Figure_1 hsv" src="https://github.com/user-attachments/assets/cbfaf47a-caa9-4707-9388-707554fb2b81" />
+*Unrotated poles mapped in HSV, showing contrasting colors along opposite perimeter edges.*
 
-Esta sería su función de densidad, sin rotar:
 <img width="auto" alt="Figure_densidad" src="https://github.com/user-attachments/assets/1990d561-90fd-4d86-82d4-39e0f09341c1" />
+*Spherical density contours showing high pole concentration along the outer boundary ($\beta \approx 90^\circ$).*
 
-Al optimizar tenemos esto. Los polos rotados, alejados del borde:
+### 3. Optimization and Vector Rotation
+
+Running the Genetic Algorithm computes an optimal rigid rotation matrix $R$. This transformation shifts the dominant subvertical pole clusters away from the outer boundary into the interior of the stereogram, removing the spatial singularity:
 
 <img width="auto" alt="Polos rotados" src="https://github.com/user-attachments/assets/069a88a9-9474-4305-ba14-917e3787f28b" />
-
-Densidad rotada:
+*Rotated pole distribution after optimization, relocated away from the stereonet boundary.*
 
 <img width="750" height="750" alt="Densidad rotada" src="https://github.com/user-attachments/assets/0cf9cf1c-8811-4ab8-af51-eda71539c3ef" />
+*Rotated density contours confirming that maximum concentrations are safely positioned inside the polar grid.*
 
-Y la nube de puntos coloreada con el nuevo mapa de color. Sus polos y colores:
+### 4. Optimized Color Mapping Output
+
+Applying the color space mapping to the rotated vectors resolves boundary artifacts. Subvertical joint sets now feature continuous, uniform color coding across their entire exposure:
 
 <img width="auto" alt="Polos rotados hsv" src="https://github.com/user-attachments/assets/fa2b4b15-b350-445f-a2d4-5964f56205d2" />
+*Rotated pole plot with optimized continuous color assignment.*
 
-La nube de puntos con colores optimizados
 <img width="auto" alt="Vista 3D hsv optimizada" src="https://github.com/user-attachments/assets/83290856-a9b3-4a5b-ae7b-4b8eb2d40d80" />
-
-
-
-
-
-
-
-
+*3D point cloud rendered with optimized color mapping, showing seamless visual continuity across subvertical structural planes.*
 
 ---
 
 ## 🔗 Next Steps
 
-* Perform spherical density estimation and locate principal poles in [Stereonet & Poles](Stereonet-%26-Poles).
-* Learn how points are assigned to discontinuity families in [Set Classification](Set-Classification).
-* Return to the main pipeline in [Workflow Overview](Workflow-Overview).
+- Perform spherical density estimation and locate principal poles in [Stereonet & Poles](Stereonet-%26-Poles).
+- Learn how points are assigned to discontinuity families in [Set Classification](Set-Classification).
+- Return to the main pipeline in [Workflow Overview](Workflow-Overview).
 
 ---
 
 ## 📚 References
 
-* **Jaboyedoff, M., Metzger, R., Oppikofer, T., Couture, R., Derron, M. H., Locat, J., & Turmel, D.** (2007). *New insight techniques to analyze rock-slope relief using DEM and 3D imaging cloud points: COLTOP-3D software*. In 1st Canada-US Rock Mechanics Symposium. ARMA.
-* **Riquelme, A. J., et al.** (2025). *Optimisation of 3D point cloud colour mapping based on normal vector orientations*. Journal of Rock Mechanics and Geotechnical Engineering. https://doi.org/10.1016/j.jrmge.2025.12.059
-* **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass joints recognition from 3D point clouds*. Computers & Geosciences, 68, 38–52. https://doi.org/10.1016/j.cageo.2014.03.014
+- **Jaboyedoff, M., Metzger, R., Oppikofer, T., Couture, R., Derron, M. H., Locat, J., & Turmel, D.** (2007). *New insight techniques to analyze rock-slope relief using DEM and 3D imaging cloud points: COLTOP-3D software*. In 1st Canada-US Rock Mechanics Symposium. ARMA.
+- **Riquelme, A. J., et al.** (2025). *Optimisation of 3D point cloud colour mapping based on normal vector orientations*. Journal of Rock Mechanics and Geotechnical Engineering. https://doi.org/10.1016/j.jrmge.2025.12.059
+- **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass joints recognition from 3D point clouds*. Computers & Geosciences, 68, 38–52. https://doi.org/10.1016/j.cageo.2014.03.014
 
 <details>
 <summary>📋 View full bibliographic entries and BibTeX</summary>
@@ -277,3 +287,5 @@ La nube de puntos con colores optimizados
   year    = {2025},
   doi     = {10.1016/j.jrmge.2025.12.059}
 }
+```
+</details>
