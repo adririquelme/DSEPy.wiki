@@ -103,6 +103,11 @@ Continuous orientation density is calculated using a fast 2D Kernel Density Esti
 * **Lower Resolution ($N = 5$):** Generates a $32 \times 32$ grid ($1024$ bins). Useful for smoothing out noisy point cloud datasets or ignoring minor angular variations between closely parallel joint planes.
 * **Higher Resolution ($N = 7 \text{ or } 8$):** Generates $128 \times 128$ ($16384$ bins) or $256 \times 256$ ($65536$ bins) grids. Recommended when high precision is required to distinguish two very close orientation peaks on the stereogram.
 
+<img width="auto" alt="Densidad" src="https://github.com/user-attachments/assets/f07444a1-0df6-4bcf-937c-e5a4eb985090" />
+<div align="center">
+  <p><em>Comparison of spherical pole density estimations across different smoothing parameters (n = 6, 7, and 8). Lower values (e.g., n = 6) apply stronger spatial smoothing, offering higher robustness against point cloud noise, local surface roughness, and orientation scattering. Conversely, higher values (e.g., n = 8) increase angular resolution but become significantly more sensitive to surface roughness and measurement noise, resulting in fragmented density contours.</em></p>
+</div>
+
 ---
 
 ### 1.4 Peak Extraction & Minimum Angular Separation Algorithm
