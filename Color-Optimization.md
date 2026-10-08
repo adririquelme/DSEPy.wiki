@@ -175,6 +175,49 @@ When converting polar coordinates to perceptual colour spaces (CIELAB, CIELCH, O
 
 ---
 
+## 7. Example
+
+En este ejemplo vamos a mostarar una aplicación práctica de la codificación de colores sobre una nube de puntos. La nube de puntos en cuestión es la mostrada en esta figura. Se trata de una nube de puntos escaneada con un láser, y vemos el color de la intensida en escala de grises.
+<img width="auto" alt="Vista 3D bn" src="https://github.com/user-attachments/assets/d8a2bae8-32fc-4f96-8efd-5c4c6ee0e5fc" />
+
+Los polos de los vectores normales son estos:
+<img width="auto" alt="Figure_1" src="https://github.com/user-attachments/assets/0c2f826c-46a5-45cc-8cca-19d548845095" />
+
+Si asignamos colores con el mapa HSV tenemos lo siguiente, y vemos que las superficies subverticales tienen cambio de color alternando en los bordes del estereograma. 
+
+<img width="auto" alt="Vista 3D hsv" src="https://github.com/user-attachments/assets/e3e3271f-b6cd-4b13-85b0-261125441f6b" />
+
+Estos son los polos con colores según el HSV:
+<img width="auto" alt="Figure_1 hsv" src="https://github.com/user-attachments/assets/cbfaf47a-caa9-4707-9388-707554fb2b81" />
+
+Esta sería su función de densidad, sin rotar:
+<img width="auto" alt="Figure_densidad" src="https://github.com/user-attachments/assets/1990d561-90fd-4d86-82d4-39e0f09341c1" />
+
+Al optimizar tenemos esto. Los polos rotados, alejados del borde:
+
+<img width="auto" alt="Polos rotados" src="https://github.com/user-attachments/assets/069a88a9-9474-4305-ba14-917e3787f28b" />
+
+Densidad rotada:
+
+<img width="750" height="750" alt="Densidad rotada" src="https://github.com/user-attachments/assets/0cf9cf1c-8811-4ab8-af51-eda71539c3ef" />
+
+Y la nube de puntos coloreada con el nuevo mapa de color. Sus polos y colores:
+
+<img width="auto" alt="Polos rotados hsv" src="https://github.com/user-attachments/assets/fa2b4b15-b350-445f-a2d4-5964f56205d2" />
+
+La nube de puntos con colores optimizados
+<img width="auto" alt="Vista 3D hsv optimizada" src="https://github.com/user-attachments/assets/83290856-a9b3-4a5b-ae7b-4b8eb2d40d80" />
+
+
+
+
+
+
+
+
+
+---
+
 ## 🔗 Next Steps
 
 * Perform spherical density estimation and locate principal poles in [Stereonet & Poles](Stereonet-%26-Poles).
