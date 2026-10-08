@@ -17,8 +17,10 @@ It is important to distinguish between calculating the rotation matrix and apply
    * Located in the **1. Principal poles** tab, under **Codificar 3DPC por color** (Colour Wheel button).
    * **Purpose**: Performs a direct export/re-colouring of the point cloud into CloudCompare using the current colour space and rotation matrix (if previously calculated). It **does not** compute an optimized rotation matrix or open the configuration dialog.
 
-![dse-main-interface](https://github.com/user-attachments/assets/53fe6cf2-13d3-434a-a891-01f9586de62b)
-*DSE Main Interface - Accessing Optimisation vs. Quick Export*
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/53fe6cf2-13d3-434a-a891-01f9586de62b" alt="dse-main-interface" />
+  <p><em>DSE Main Interface - Accessing Optimisation vs. Quick Export</em></p>
+</div>
 
 ---
 
@@ -26,8 +28,10 @@ It is important to distinguish between calculating the rotation matrix and apply
 
 The optimisation dialog is structured into parameter setup controls, a real-time colour map preview, a manual/calculated results panel, and an action toolbar.
 
-![dse-optimisation-dialog](https://github.com/user-attachments/assets/077d20f9-b65a-4dbc-9b09-459ca374d9b0)
-*Normal Colour Optimisation Dialog Window*
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/077d20f9-b65a-4dbc-9b09-459ca374d9b0" alt="dse-optimisation-dialog" />
+  <p><em>Normal Colour Optimisation Dialog Window</em></p>
+</div>
 
 ### Optimisation Parameters
 
@@ -50,8 +54,10 @@ DSE projects normal vectors onto a lower-hemisphere stereographic projection ove
 - **Azimuth / Dip Direction ($\alpha \in [0^\circ, 360^\circ]$):** Derived from polar coordinate angle $h = \text{arctan2}(y, x)$.
 - **Dip Angle ($\beta \in [0^\circ, 90^\circ]$):** Derived from radial distance $r = \sqrt{x^2 + y^2} \in [0, 1]$, where $r = \beta / 90^\circ$.
 
-![Comparison of available cylindrical colour spaces](https://github.com/user-attachments/assets/6a8cb9a6-66b5-4a74-98aa-8af2f13ac40d)
-*Comparison of available cylindrical colour spaces projected onto stereographic polar grids: HSV, CIELAB, CIELCH, CIELCHMod, OKLCH, and HSLuv.*
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/6a8cb9a6-66b5-4a74-98aa-8af2f13ac40d" alt="Comparison of available cylindrical colour spaces" />
+  <p><em>Comparison of available cylindrical colour spaces projected onto stereographic polar grids: HSV, CIELAB, CIELCH, CIELCHMod, OKLCH, and HSLuv.</em></p>
+</div>
 
 
 ### (a) HSV (Hue, Saturation, Value)
@@ -183,48 +189,66 @@ This section illustrates a step-by-step practical application of color optimizat
 
 The original 3D point cloud rendered with grayscale laser intensity reveals the surface morphology:
 
-<img width="auto" alt="Vista 3D bn" src="https://github.com/user-attachments/assets/d8a2bae8-32fc-4f96-8efd-5c4c6ee0e5fc" />
-*3D point cloud rendered using grayscale laser intensity.*
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/d8a2bae8-32fc-4f96-8efd-5c4c6ee0e5fc" alt="Vista 3D bn" />
+  <p><em>3D point cloud rendered using grayscale laser intensity.</em></p>
+</div>
 
 Calculating the unit normal vectors yields the following unrotated pole distribution on a lower-hemisphere stereographic projection:
 
-<img width="auto" alt="Figure_1" src="https://github.com/user-attachments/assets/0c2f826c-46a5-45cc-8cca-19d548845095" />
-*Unrotated normal vector poles projected onto the stereonet.*
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/0c2f826c-46a5-45cc-8cca-19d548845095" alt="Figure_1" />
+  <p><em>Unrotated normal vector poles projected onto the stereonet.</em></p>
+</div>
 
 ### 2. Standard HSV Mapping Discontinuities
 
 Mapping normal vectors directly to a standard unrotated HSV color wheel highlights the boundary singularity issue. Subvertical joint sets ($\beta \approx 90^\circ$) lie directly along the edge of the stereonet ($\beta = 90^\circ$). Small local variations in orientation cause poles of the same joint family to split across opposite sides of the projection circle, resulting in sharp, artificial color jumps across continuous rock faces:
 
-<img width="auto" alt="Vista 3D hsv" src="https://github.com/user-attachments/assets/e3e3271f-b6cd-4b13-85b0-261125441f6b" />
-*3D point cloud colored with standard HSV, exhibiting severe boundary color splitting on subvertical planar structures.*
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/e3e3271f-b6cd-4b13-85b0-261125441f6b" alt="Vista 3D hsv" />
+  <p><em>3D point cloud colored with standard HSV, exhibiting severe boundary color splitting on subvertical planar structures.</em></p>
+</div>
 
 This boundary phenomenon is equally evident in both the colored pole distribution and its corresponding spherical density plot:
 
-<img width="auto" alt="Figure_1 hsv" src="https://github.com/user-attachments/assets/cbfaf47a-caa9-4707-9388-707554fb2b81" />
-*Unrotated poles mapped in HSV, showing contrasting colors along opposite perimeter edges.*
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/cbfaf47a-caa9-4707-9388-707554fb2b81" alt="Figure_1 hsv" />
+  <p><em>Unrotated poles mapped in HSV, showing contrasting colors along opposite perimeter edges.</em></p>
+</div>
 
-<img width="auto" alt="Figure_densidad" src="https://github.com/user-attachments/assets/1990d561-90fd-4d86-82d4-39e0f09341c1" />
-*Spherical density contours showing high pole concentration along the outer boundary ($\beta \approx 90^\circ$).*
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/1990d561-90fd-4d86-82d4-39e0f09341c1" alt="Figure_densidad" />
+  <p><em>Spherical density contours showing high pole concentration along the outer boundary ($\beta \approx 90^\circ$).</em></p>
+</div>
 
 ### 3. Optimization and Vector Rotation
 
 Running the Genetic Algorithm computes an optimal rigid rotation matrix $R$. This transformation shifts the dominant subvertical pole clusters away from the outer boundary into the interior of the stereogram, removing the spatial singularity:
 
-<img width="auto" alt="Polos rotados" src="https://github.com/user-attachments/assets/069a88a9-9474-4305-ba14-917e3787f28b" />
-*Rotated pole distribution after optimization, relocated away from the stereonet boundary.*
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/069a88a9-9474-4305-ba14-917e3787f28b" alt="Polos rotados" />
+  <p><em>Rotated pole distribution after optimization, relocated away from the stereonet boundary.</em></p>
+</div>
 
-<img width="750" height="750" alt="Densidad rotada" src="https://github.com/user-attachments/assets/0cf9cf1c-8811-4ab8-af51-eda71539c3ef" />
-*Rotated density contours confirming that maximum concentrations are safely positioned inside the polar grid.*
+<div align="center">
+  <img width="750" height="750" src="https://github.com/user-attachments/assets/0cf9cf1c-8811-4ab8-af51-eda71539c3ef" alt="Densidad rotada" />
+  <p><em>Rotated density contours confirming that maximum concentrations are safely positioned inside the polar grid.</em></p>
+</div>
 
 ### 4. Optimized Color Mapping Output
 
 Applying the color space mapping to the rotated vectors resolves boundary artifacts. Subvertical joint sets now feature continuous, uniform color coding across their entire exposure:
 
-<img width="auto" alt="Polos rotados hsv" src="https://github.com/user-attachments/assets/fa2b4b15-b350-445f-a2d4-5964f56205d2" />
-*Rotated pole plot with optimized continuous color assignment.*
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/fa2b4b15-b350-445f-a2d4-5964f56205d2" alt="Polos rotados hsv" />
+  <p><em>Rotated pole plot with optimized continuous color assignment.</em></p>
+</div>
 
-<img width="auto" alt="Vista 3D hsv optimizada" src="https://github.com/user-attachments/assets/83290856-a9b3-4a5b-ae7b-4b8eb2d40d80" />
-*3D point cloud rendered with optimized color mapping, showing seamless visual continuity across subvertical structural planes.*
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/83290856-a9b3-4a5b-ae7b-4b8eb2d40d80" alt="Vista 3D hsv optimizada" />
+  <p><em>3D point cloud rendered with optimized color mapping, showing seamless visual continuity across subvertical structural planes.</em></p>
+</div>
 
 ---
 
