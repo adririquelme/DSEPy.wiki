@@ -36,10 +36,17 @@
 
 ## 👥 Authors & Academic Citation
 
-Developed at **Universidad de Alicante** by:
-- **Adrián Riquelme**
-- **Roberto Tomás**
-- **Antonio Abellán**
+Developed by:
+- **Adrián Riquelme** – [University of Alicante](https://www.ua.es)
+- **Roberto Tomás** – [University of Alicante](https://www.ua.es)
+- **Antonio Abellán** – [Ingeol.ch](https://ingeol.ch) *(Engineering Geology & Natural Hazards Consultancy)*
+
+### 🤝 Contributors
+- **Jona Raïmat** – [Geo-Hazard Advisors](https://geo-hazardadvisors.com/)
+
+---
+
+### 📜 Academic Citation
 
 If you use **DSEpy** in academic research or technical reporting, please cite the foundational methodology paper:
 
