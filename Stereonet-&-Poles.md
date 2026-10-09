@@ -13,7 +13,7 @@ Assuming lower-hemisphere projection convention ($N_z \le 0$):
 
 $$\alpha = \left( \text{atan2}(N_x, N_y) \cdot \frac{180^\circ}{\pi} + 360^\circ \right) \pmod{360^\circ}$$
 
-$$\beta = \arccos(|N_z|) \cdot \frac{180^\circ}{\pi}$$
+$$\beta = \arccos(\vert{}N_z\vert{}) \cdot \frac{180^\circ}{\pi}$$
 
 When $N_z > 0$ (upper-hemisphere vector), the vector is inverted ($\mathbf{n} \to -\mathbf{n}$) prior to polar conversion to maintain lower-hemisphere consistency.
 
@@ -50,8 +50,7 @@ The previous figure illustrates the final appearance of each stereographic proje
 
 For a pole corresponding to a dip angle of 45°, each projection method produces a different radial distance from the stereogram centre while representing exactly the same orientation.
 
-<img width="100%"  alt="fig2_projection_geometry_beta45" src="https://github.com/user-attachments/assets/47314902-8dbf-4548-9889-33b15cf677fc" />
-
+<img width="100%" alt="fig2_projection_geometry_beta45" src="https://github.com/user-attachments/assets/47314902-8dbf-4548-9889-33b15cf677fc" />
 
 *Geometrical comparison of Equal-Angle, Equal-Area and Equal-Proportion projections for a pole with β = 45°.*
 
@@ -77,7 +76,6 @@ When a pole reaches the maximum possible dip angle, all projection methods place
      alt="fig3_projection_geometry_beta90"
      width="100%" />
 
-
 *Geometrical comparison for β = 90°. All projection methods place the pole on the stereogram boundary.*
 
 For β = 90°:
@@ -98,10 +96,10 @@ A key characteristic of the Equal-Proportion projection is that equal increments
 
 Continuous orientation density is calculated using a fast 2D Kernel Density Estimation algorithm (adapted from the bivariate `kde2d` method). The spatial resolution of the evaluation density grid is defined by the **Bins Level ($2^N$)** parameter:
 
-* **Grid Size:** The parameter $N$ sets an evaluation grid of $2^N \times 2^N$ bins across the orientation space.
-* **Standard Resolution ($N = 6$):** Generates a $64 \times 64$ grid ($4096$ bins). This is the default setting, offering an optimal balance between computation speed and peak precision.
-* **Lower Resolution ($N = 5$):** Generates a $32 \times 32$ grid ($1024$ bins). Useful for smoothing out noisy point cloud datasets or ignoring minor angular variations between closely parallel joint planes.
-* **Higher Resolution ($N = 7 \text{ or } 8$):** Generates $128 \times 128$ ($16384$ bins) or $256 \times 256$ ($65536$ bins) grids. Recommended when high precision is required to distinguish two very close orientation peaks on the stereogram.
+- **Grid Size:** The parameter $N$ sets an evaluation grid of $2^N \times 2^N$ bins across the orientation space.
+- **Standard Resolution ($N = 6$):** Generates a $64 \times 64$ grid ($4096$ bins). This is the default setting, offering an optimal balance between computation speed and peak precision.
+- **Lower Resolution ($N = 5$):** Generates a $32 \times 32$ grid ($1024$ bins). Useful for smoothing out noisy point cloud datasets or ignoring minor angular variations between closely parallel joint planes.
+- **Higher Resolution ($N = 7 \text{ or } 8$):** Generates $128 \times 128$ ($16384$ bins) or $256 \times 256$ ($65536$ bins) grids. Recommended when high precision is required to distinguish two very close orientation peaks on the stereogram.
 
 <img width="auto" alt="Densidad" src="https://github.com/user-attachments/assets/f07444a1-0df6-4bcf-937c-e5a4eb985090" />
 <div align="center">
@@ -118,7 +116,7 @@ DSEpy extracts principal poles automatically using an iterative angular exclusio
 2. **First Principal Pole ($J_1$):** The global peak with the highest density value is automatically designated as the first Discontinuity Set pole ($J_1$).
 3. **Iterative Angular Evaluation:** The algorithm evaluates each remaining peak candidate in order of decreasing density:
    * It calculates the acute 3D angle $\theta$ between the candidate peak's normal vector and the normal vectors of **all previously accepted principal poles** ($J_1, J_2, \dots$).
-   * **Acceptance:** If $\theta \ge \theta_{\text{threshold}}$ (**Min Separ. Angle**, typically set to $30^\circ$, or adjusted down to $20^\circ$–$15^\circ$ for sub-parallel sets), the candidate peak is accepted as a new principal pole ($J_k$).
+   * **Acceptance:** If $\theta \ge \theta_{\text{threshold}}$ (**Min Separ. Angle**, typically set to $30^\circ$, or adjusted down to $20^\circ \text{--} 15^\circ$ for sub-parallel sets), the candidate peak is accepted as a new principal pole ($J_k$).
    * **Rejection:** If $\theta < \theta_{\text{threshold}}$ with respect to *any* already assigned pole, the candidate peak is rejected as part of an existing set cluster.
 4. **Stopping Criterion:** The process repeats until all candidate peaks are evaluated or the user-specified **Maximum Poles ($n$)** limit is reached.
 
@@ -137,7 +135,7 @@ Principal pole identification and editing take place in the **1. Principal poles
    * **Pole calculation space:** Choose between `Original cloud` or an optimized rotation space.
    * **Projection:** Select `Equal-area`, `Equal-angle`, or `Equal-proportion`.
    * **Bins Level ($2^N$):** Set grid resolution ($N = 6$ recommended).
-   * **Min Separ. Angle (deg):** Define the minimum angular distance threshold $\theta_{\text{threshold}}$ (e.g., $20^\circ$–$30^\circ$).
+   * **Min Separ. Angle (deg):** Define the minimum angular distance threshold $\theta_{\text{threshold}}$ (e.g., $20^\circ \text{--} 30^\circ$).
    * **Maximum Poles (n):** Set the maximum number of principal poles to detect automatically.
 2. **Review Automatic Detections:**
    * DSEpy automatically computes the density distribution and extracts principal poles, populating the **Principal Poles Summary** table.
@@ -156,12 +154,13 @@ Principal pole identification and editing take place in the **1. Principal poles
 
 The acute angular distance $\theta_{ij} \in [0^\circ, 90^\circ]$ between the mean normal vectors $\mathbf{n}_i$ and $\mathbf{n}_j$ of two principal poles $i$ and $j$ is calculated as:
 
-$$\theta_{ij} = \arccos\left( |\mathbf{n}_i \cdot \mathbf{n}_j| \right) \cdot \frac{180^\circ}{\pi}$$
+$$\theta_{ij} = \arccos\left( \vert{}\mathbf{n}_i \cdot \mathbf{n}_j\vert{} \right) \cdot \frac{180^\circ}{\pi}$$
 
 <img src="https://github.com/user-attachments/assets/666b403f-1b3f-4ec6-9661-a3392e35536a" alt="fig3_pairwise_angles" width="100%" />
-*Pairwise Angles Table showing inter-set angular distances ($\theta_{ij}$) in degrees.*
 
-* **Geotechnical Significance:** Helps identify orthogonal joint systems ($\theta_{ij} \approx 90^\circ$), conjugate joint pairs ($\theta_{ij} \approx 60^\circ$), or redundant sub-parallel sets ($\theta_{ij} < 15^\circ$) that should be merged before classification.
+<em>Pairwise Angles Table showing inter-set angular distances ($\theta_{ij}$) in degrees.</em>
+
+- **Geotechnical Significance:** Helps identify orthogonal joint systems ($\theta_{ij} \approx 90^\circ$), conjugate joint pairs ($\theta_{ij} \approx 60^\circ$), or redundant sub-parallel sets ($\theta_{ij} < 15^\circ$) that should be merged before classification.
 
 ---
 
@@ -183,9 +182,9 @@ $$\theta_{ij} = \arccos\left( |\mathbf{n}_i \cdot \mathbf{n}_j| \right) \cdot \f
 
 ## 📚 References
 
-* **ISRM** (1978). Suggested methods for the quantitative description of discontinuities in rock masses. *International Journal of Rock Mechanics and Mining Sciences & Geomechanics Abstracts*, 15(6), 319–368. https://doi.org/10.1016/0148-9062(78)91472-9
-* **Lisle, R. J., & Leyshon, P. R.** (2004). *Stereographic projection techniques for geologists and civil engineers* (2nd ed.). Cambridge University Press.
-* **Priest, S. D.** (1985). *Hemispherical projection methods in rock mechanics*. George Allen & Unwin. ISBN: `0-04-622007-0`.
+- **ISRM** (1978). Suggested methods for the quantitative description of discontinuities in rock masses. *International Journal of Rock Mechanics and Mining Sciences & Geomechanics Abstracts*, 15(6), 319–368. https://doi.org/10.1016/0148-9062(78)91472-9
+- **Lisle, R. J., & Leyshon, P. R.** (2004). *Stereographic projection techniques for geologists and civil engineers* (2nd ed.). Cambridge University Press.
+- **Priest, S. D.** (1985). *Hemispherical projection methods in rock mechanics*. George Allen & Unwin. ISBN: `0-04-622007-0`.
 
 <details>
 <summary>📋 View full bibliographic entries and BibTeX</summary>
@@ -249,7 +248,7 @@ $$\theta_{ij} = \arccos\left( |\mathbf{n}_i \cdot \mathbf{n}_j| \right) \cdot \f
 | **Author** | Stephen Donald Priest |
 | **Title** | Hemispherical projection methods in rock mechanics |
 | **Publication Year** | 1985 |
-| **Publisher** | George Allen & Unwin |
+| **Publisher** | George Allen \& Unwin |
 | **ISBN-10** | 0-04-622007-0 |
 | **LCCN** | 84-11182 |
 | **LCC Call Number** | TA706 .P74 1985 |
@@ -269,5 +268,5 @@ $$\theta_{ij} = \arccos\left( |\mathbf{n}_i \cdot \mathbf{n}_j| \right) \cdot \f
 ---
 
 ## 🔗 Next Steps
-* Learn about point cloud set classification in [[Set-Classification]].
-* Learn about spatial cluster analysis and 3D facet extraction in [[Clustering-&-Facets]].
+- Learn about point cloud set classification in [[Set-Classification]].
+- Learn about spatial cluster analysis and 3D facet extraction in [[Clustering-&-Facets]].
