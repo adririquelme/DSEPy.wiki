@@ -18,7 +18,7 @@
 
 ### 🛠️ Tools
 - 🎨 **[Color Optimization](Color-Optimization)**
-- 📍 **[Spatial Clustering](Spatial-Clustering)**
+- 📍 **[Spectral Clustering](Spectral-Clustering)**
 - 📏 **[Normal Set Spacing](Normal-Set-Spacing)**
 - 📐 **[Discontinuity Persistence](Persistence)**
 
