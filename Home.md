@@ -37,8 +37,8 @@
 ## 👥 Authors & Academic Citation
 
 Developed by:
-- **Adrián Riquelme** – [University of Alicante](https://www.ua.es)
-- **Roberto Tomás** – [University of Alicante](https://www.ua.es)
+- **Adrián Riquelme** – [University of Alicante](https://personal.ua.es/en/ariquelme)
+- **Roberto Tomás** – [University of Alicante](https://personal.ua.es/en/roberto-tomas)
 - **Antonio Abellán** – [Ingeol.ch](https://www.ingeol.ch/en/) *(Engineering Geology & Natural Hazards Consultancy)*
 
 ### 🤝 Contributors
