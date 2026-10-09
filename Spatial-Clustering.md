@@ -166,6 +166,7 @@ A stereonet is opened with:
 The stereonet has compass labels in the original space and no labels in the rotated space.
 
 <img width="auto" alt="Spatial_Clustering_Stereonet" src="https://github.com/user-attachments/assets/7ffd84a0-300b-4d4f-88f1-3c5b493bd60b" />
+
 *Figure 2. Example of poles grouped into discontinuity sets. Stars mark the centroid of every set.*
 
 ---
