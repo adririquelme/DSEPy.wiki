@@ -39,7 +39,7 @@
 Developed by:
 - **Adrián Riquelme** – [University of Alicante](https://www.ua.es)
 - **Roberto Tomás** – [University of Alicante](https://www.ua.es)
-- **Antonio Abellán** – [Ingeol.ch](https://ingeol.ch) *(Engineering Geology & Natural Hazards Consultancy)*
+- **Antonio Abellán** – [Ingeol.ch](https://www.ingeol.ch/en/) *(Engineering Geology & Natural Hazards Consultancy)*
 
 ### 🤝 Contributors
 - **Jona Raïmat** – [Geo-Hazard Advisors](https://geo-hazardadvisors.com/)
