@@ -6,35 +6,40 @@
 
 ## 🚀 Quick Links & Navigation
 
-* 📥 **[Download Latest Release](https://github.com/adririquelme/DSEpy/releases)**
-* 📦 **[Main Repository Page](https://github.com/adririquelme/DSEpy)**
-* ⚙️ **[Installation Guide](Installation-Guide)**
+- 📥 **[Download Latest Release](https://github.com/adririquelme/DSEpy/releases)**
+- 📦 **[Main Repository Page](https://github.com/adririquelme/DSEpy)**
+- ⚙️ **[Installation Guide](Installation-Guide)**
 
 ### 📚 User Manual & Core Modules
-* 🔄 **[Workflow Overview](Workflow-Overview)**
-* 🎨 **[Color Optimization](Color-Optimization)**
-* 📈 **[Stereonet & Poles](Stereonet-%26-Poles)**
-* 🏷️ **[Set Classification](Set-Classification)**
-* 🧩 **[Clustering & Facets](Clustering-%26-Facets)**
-* 📏 **[Normal Set Spacing](Normal-Set-Spacing)**
-* 📐 **[Discontinuity Persistence](Persistence)**
+- 🔄 **[Workflow Overview](Workflow-Overview)**
+- 📈 **[Stereonet & Poles](Stereonet-%26-Poles)**
+- 🏷️ **[Set Classification](Set-Classification)**
+- 🧩 **[Clustering & Facets](Clustering-%26-Facets)**
+
+### 🛠️ Tools
+- 🎨 **[Color Optimization](Color-Optimization)**
+- 📍 **[Spatial Clustering](Spatial-Clustering)**
+- 📏 **[Normal Set Spacing](Normal-Set-Spacing)**
+- 📐 **[Discontinuity Persistence](Persistence)**
+
 ---
 
 ## 🛠️ Main Features Overview
 
 1. **Normal Vector Coloration:** Color-code normal vectors using advanced color spaces (HSV, CIELAB, OKLCH, HSLuv) for visual orientation analysis.
 2. **Interactive Stereonets:** Spherical density estimation and automated principal pole identification.
-3. **Point Cloud Classification:** Orientation-based normal classification into structural discontinuity sets.
-4. **Spatial Analysis & Metrics:** Coplanarity evaluation, normal/apparent spacing computation, persistence estimation, and 3D mesh facet extraction.
+3. **Spatial Clustering:** Automatic determination of the number of discontinuity sets/families and their orientations.
+4. **Point Cloud Classification:** Orientation-based normal classification into structural discontinuity sets.
+5. **Spatial Analysis & Metrics:** Coplanarity evaluation, normal/apparent spacing computation, persistence estimation, and 3D mesh facet extraction.
 
 ---
 
 ## 👥 Authors & Academic Citation
 
 Developed at **Universidad de Alicante** by:
-* **Adrián Riquelme**
-* **Roberto Tomás**
-* **Antonio Abellán**
+- **Adrián Riquelme**
+- **Roberto Tomás**
+- **Antonio Abellán**
 
 If you use **DSEpy** in academic research or technical reporting, please cite the foundational methodology paper:
 
