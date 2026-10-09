@@ -25,17 +25,23 @@ DSEpy supports three lower-hemisphere projection methods. The custom stereonet g
 
 1. **Equal-Area Projection (Schmidt Net):**
    * **Mathematical Formulation:**
+
      $$r_{\text{Equal-area}} = \sqrt{2}\sin\left(\frac{\beta}{2}\right)$$
+
    * **Characteristics:** Preserves area ratios throughout the stereogram. This property makes it the preferred projection for density estimation, contour generation and statistical orientation analysis.
 
 2. **Equal-Angle Projection (Wulff Net):**
    * **Mathematical Formulation:**
+
      $$r_{\text{Equal-angle}} = \tan\left(\frac{\beta}{2}\right)$$
+
    * **Characteristics:** Preserves angular relationships between lines and planes. It is particularly useful for analysing geometrical relationships such as plane intersections and fold geometries.
 
 3. **Equal-Proportion Projection (DSEpy):**
    * **Mathematical Formulation:**
+
      $$r_{\text{Equal-proportion}} = \frac{\beta}{90^\circ}$$
+
    * **Characteristics:** Implements a direct linear relationship between Dip Angle and stereogram radius. Each degree of dip corresponds to a constant radial increment, making stereonet interpretation particularly intuitive for engineering applications, teaching and rapid visual assessment.
 
 <img src="https://github.com/user-attachments/assets/865af367-312a-4532-b4b4-43cc3938e635" alt="fig2_projections_comparison" width="100%" />
@@ -46,13 +52,13 @@ DSEpy supports three lower-hemisphere projection methods. The custom stereonet g
 
 The previous figure illustrates the final appearance of each stereographic projection. The following figures show the geometrical construction used to obtain the stereographic radius $r$ from a pole located on the lower reference hemisphere.
 
-##### Example 1: Pole with Dip Angle β = 45°
+##### Example 1: Pole with Dip Angle $\beta = 45^\circ$
 
-For a pole corresponding to a dip angle of 45°, each projection method produces a different radial distance from the stereogram centre while representing exactly the same orientation.
+For a pole corresponding to a dip angle of $45^\circ$, each projection method produces a different radial distance from the stereogram centre while representing exactly the same orientation.
 
 <img width="100%" alt="fig2_projection_geometry_beta45" src="https://github.com/user-attachments/assets/47314902-8dbf-4548-9889-33b15cf677fc" />
 
-*Geometrical comparison of Equal-Angle, Equal-Area and Equal-Proportion projections for a pole with β = 45°.*
+*Geometrical comparison of Equal-Angle, Equal-Area and Equal-Proportion projections for a pole with* $\beta = 45^\circ$.
 
 For this example:
 
@@ -68,7 +74,7 @@ $$r_{\text{Equal-angle}} < r_{\text{Equal-proportion}} < r_{\text{Equal-area}}$$
 
 showing the different radial scaling behaviour of the three projection systems implemented in DSEpy.
 
-##### Example 2: Limiting Case (β = 90°)
+##### Example 2: Limiting Case ($\beta = 90^\circ$)
 
 When a pole reaches the maximum possible dip angle, all projection methods place the pole on the stereogram perimeter. This demonstrates that the Equal-Proportion projection remains fully compatible with conventional stereonet geometry while introducing a linear angular-to-radial relationship.
 
@@ -76,9 +82,9 @@ When a pole reaches the maximum possible dip angle, all projection methods place
      alt="fig3_projection_geometry_beta90"
      width="100%" />
 
-*Geometrical comparison for β = 90°. All projection methods place the pole on the stereogram boundary.*
+*Geometrical comparison for* $\beta = 90^\circ$. *All projection methods place the pole on the stereogram boundary.*
 
-For β = 90°:
+For $\beta = 90^\circ$:
 
 $$r_{\text{Equal-angle}} = \tan(45^\circ) = 1$$
 
@@ -102,6 +108,7 @@ Continuous orientation density is calculated using a fast 2D Kernel Density Esti
 - **Higher Resolution ($N = 7 \text{ or } 8$):** Generates $128 \times 128$ ($16384$ bins) or $256 \times 256$ ($65536$ bins) grids. Recommended when high precision is required to distinguish two very close orientation peaks on the stereogram.
 
 <img width="auto" alt="Densidad" src="https://github.com/user-attachments/assets/f07444a1-0df6-4bcf-937c-e5a4eb985090" />
+
 <div align="center">
   <p><em>Comparison of spherical pole density estimations across different smoothing parameters (n = 6, 7, and 8). Lower values (e.g., n = 6) apply stronger spatial smoothing, offering higher robustness against point cloud noise, local surface roughness, and orientation scattering. Conversely, higher values (e.g., n = 8) increase angular resolution but become significantly more sensitive to surface roughness and measurement noise, resulting in fragmented density contours.</em></p>
 </div>
@@ -116,7 +123,7 @@ DSEpy extracts principal poles automatically using an iterative angular exclusio
 2. **First Principal Pole ($J_1$):** The global peak with the highest density value is automatically designated as the first Discontinuity Set pole ($J_1$).
 3. **Iterative Angular Evaluation:** The algorithm evaluates each remaining peak candidate in order of decreasing density:
    * It calculates the acute 3D angle $\theta$ between the candidate peak's normal vector and the normal vectors of **all previously accepted principal poles** ($J_1, J_2, \dots$).
-   * **Acceptance:** If $\theta \ge \theta_{\text{threshold}}$ (**Min Separ. Angle**, typically set to $30^\circ$, or adjusted down to $20^\circ \text{--} 15^\circ$ for sub-parallel sets), the candidate peak is accepted as a new principal pole ($J_k$).
+   * **Acceptance:** If $\theta \ge \theta_{\text{threshold}}$ (**Min Separ. Angle**, typically set to $30^\circ$, or adjusted down to $15^\circ - 20^\circ$ for sub-parallel sets), the candidate peak is accepted as a new principal pole ($J_k$).
    * **Rejection:** If $\theta < \theta_{\text{threshold}}$ with respect to *any* already assigned pole, the candidate peak is rejected as part of an existing set cluster.
 4. **Stopping Criterion:** The process repeats until all candidate peaks are evaluated or the user-specified **Maximum Poles ($n$)** limit is reached.
 
@@ -127,6 +134,7 @@ DSEpy extracts principal poles automatically using an iterative angular exclusio
 Principal pole identification and editing take place in the **1. Principal poles** tab.
 
 <img src="https://github.com/user-attachments/assets/cb067099-29ee-484d-a035-91d188b8c0ce" alt="fig1_stereonet_interface" width="100%" />
+
 *DSEpy Stage 1 Interface: Stereonet visualisation with continuous density contours and Principal Poles Summary panel.*
 
 ### Step-by-Step Procedure
@@ -135,7 +143,7 @@ Principal pole identification and editing take place in the **1. Principal poles
    * **Pole calculation space:** Choose between `Original cloud` or an optimized rotation space.
    * **Projection:** Select `Equal-area`, `Equal-angle`, or `Equal-proportion`.
    * **Bins Level ($2^N$):** Set grid resolution ($N = 6$ recommended).
-   * **Min Separ. Angle (deg):** Define the minimum angular distance threshold $\theta_{\text{threshold}}$ (e.g., $20^\circ \text{--} 30^\circ$).
+   * **Min Separ. Angle (deg):** Define the minimum angular distance threshold $\theta_{\text{threshold}}$ (e.g., $20^\circ - 30^\circ$).
    * **Maximum Poles (n):** Set the maximum number of principal poles to detect automatically.
 2. **Review Automatic Detections:**
    * DSEpy automatically computes the density distribution and extracts principal poles, populating the **Principal Poles Summary** table.
@@ -158,7 +166,7 @@ $$\theta_{ij} = \arccos\left( \vert{}\mathbf{n}_i \cdot \mathbf{n}_j\vert{} \rig
 
 <img src="https://github.com/user-attachments/assets/666b403f-1b3f-4ec6-9661-a3392e35536a" alt="fig3_pairwise_angles" width="100%" />
 
-<em>Pairwise Angles Table showing inter-set angular distances ($\theta_{ij}$) in degrees.</em>
+*Pairwise Angles Table showing inter-set angular distances* ($\theta_{ij}$) *in degrees.*
 
 - **Geotechnical Significance:** Helps identify orthogonal joint systems ($\theta_{ij} \approx 90^\circ$), conjugate joint pairs ($\theta_{ij} \approx 60^\circ$), or redundant sub-parallel sets ($\theta_{ij} < 15^\circ$) that should be merged before classification.
 
