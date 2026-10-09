@@ -13,6 +13,7 @@ The *Spectral Clustering* tool groups the **poles** (unit normal vectors) of a p
 It is an **exploratory and objective alternative** to the manual definition of the principal poles in Step 1: it can suggest how many sets exist and where their centres are, and the result can be compared with the density maxima.
 
 <img width="auto" alt="Spatial_Clustering_GUI" src="https://github.com/user-attachments/assets/758edc2b-dc0e-4e54-acb3-5f9c1fff0612" />
+
 *Figure 1. Spectral Clustering window: analysis space, parameters, legend options and results table.*
 
 ---
