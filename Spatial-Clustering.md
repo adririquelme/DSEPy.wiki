@@ -12,8 +12,7 @@ The *Spectral Clustering* tool groups the **poles** (unit normal vectors) of a p
 
 It is an **exploratory and objective alternative** to the manual definition of the principal poles in Step 1: it can suggest how many sets exist and where their centres are, and the result can be compared with the density maxima.
 
-<!-- FIGURA 1: captura de la GUI de Spectral Clustering -->
-![Spectral Clustering window](images/spectral_clustering_gui.png)
+<img width="auto" alt="Spatial_Clustering_GUI" src="https://github.com/user-attachments/assets/758edc2b-dc0e-4e54-acb3-5f9c1fff0612" />
 *Figure 1. Spectral Clustering window: analysis space, parameters, legend options and results table.*
 
 ---
@@ -165,8 +164,7 @@ A stereonet is opened with:
 
 The stereonet has compass labels in the original space and no labels in the rotated space.
 
-<!-- FIGURA 2: captura del estereograma con los polos clusterizados -->
-![Clustered poles](images/spectral_clustering_stereonet.png)
+<img width="auto" alt="Spatial_Clustering_Stereonet" src="https://github.com/user-attachments/assets/7ffd84a0-300b-4d4f-88f1-3c5b493bd60b" />
 *Figure 2. Example of poles grouped into discontinuity sets. Stars mark the centroid of every set.*
 
 ---
