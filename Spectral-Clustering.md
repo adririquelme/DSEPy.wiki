@@ -28,31 +28,35 @@ Conventional clustering (e.g. K-means on the poles) works well for compact, roug
 
 ### 2.1 Algorithm
 
-Let **x**ᵢ be the unit pole vectors (N poles).
+Let $\mathbf{x}_i$ be the unit pole vectors ($N$ poles).
 
 1. **Distance between orientations.** Poles are axial, so the sign of the vector is irrelevant:
 
-   d²ᵢⱼ = 1 − (**x**ᵢ · **x**ⱼ)²
+   $$d_{ij}^2 = 1 - (\mathbf{x}_i \cdot \mathbf{x}_j)^2$$
 
-   This is 0 for identical or opposite normals and 1 for perpendicular ones.
+   This is $0$ for identical or opposite normals and $1$ for perpendicular ones.
 
 2. **Affinity matrix.** A Gaussian kernel converts distances into similarities:
 
-   Aᵢⱼ = exp( −d²ᵢⱼ / (2σ²) ),  Aᵢᵢ = 0
+   $$A_{ij} = \exp\left( -\frac{d_{ij}^2}{2\sigma^2} \right), \quad A_{ii} = 0$$
 
-3. **Normalisation.** With D the diagonal matrix of row sums of A:
+3. **Normalisation.** With $D$ being the diagonal matrix of row sums of $A$:
 
-   L = D^(−1/2) · A · D^(−1/2)
+   $$L = D^{-1/2} A D^{-1/2}$$
 
-4. **Eigendecomposition.** The eigenvalues of L are sorted in descending order, and the K leading eigenvectors are stacked as columns in a matrix **U**. Each row of **U** is normalised to unit length.
+4. **Eigendecomposition.** The eigenvalues of $L$ are sorted in descending order, and the $K$ leading eigenvectors are stacked as columns in a matrix $\mathbf{U}$. Each row of $\mathbf{U}$ is normalised to unit length.
 
-5. **Number of sets K.** If the user does not provide it, it is chosen automatically:
-   - **eigengap**: K is the value with the largest jump between consecutive eigenvalues, λₖ − λₖ₊₁.
-   - **silhouette**: the clustering is computed for K = 2 … *Kmax* and the K with the best silhouette score is kept.
+5. **Number of sets $K$.** If the user does not provide it, it is chosen automatically:
+   - **eigengap**: $K$ is the value with the largest jump between consecutive eigenvalues, $\lambda_k - \lambda_{k+1}$.
+   - **silhouette**: the clustering is computed for $K = 2, \dots, K_{\max}$ and the $K$ with the best silhouette score is kept.
 
-6. **Clustering in spectral space.** The rows of **U** are clustered with K-means (10 random restarts). Each pole inherits the label of its row.
+6. **Clustering in spectral space.** The rows of $\mathbf{U}$ are clustered with $K$-means (10 random restarts). Each pole inherits the label of its row.
 
-7. **Mean orientation of each set.** The mean of a set is the **dominant eigenvector of the orientation tensor** T = Σ **x** **x**ᵀ of its poles. This is the correct axial mean: it does not depend on the sign of the vectors, and it is not affected by poles pointing to opposite hemispheres.
+7. **Mean orientation of each set.** The mean of a set is the **dominant eigenvector of the orientation tensor**:
+
+   $$T = \sum_i \mathbf{x}_i \mathbf{x}_i^T$$
+
+   of its poles. This is the correct axial mean: it does not depend on the sign of the vectors, and it is not affected by poles pointing to opposite hemispheres.
 
 ### 2.2 Why is it useful for discontinuity sets?
 
@@ -64,10 +68,10 @@ Let **x**ᵢ be the unit pole vectors (N poles).
 
 ## 3. How it is applied in DSE
 
-Point clouds contain hundreds of thousands or millions of normals, but the affinity matrix is **N × N** (memory and time grow with N²). DSE therefore applies the method in two stages:
+Point clouds contain hundreds of thousands or millions of normals, but the affinity matrix is $N \times N$ (memory and time grow with $N^2$). DSE therefore applies the method in two stages:
 
 1. A subset of at most *Maximum points in spectral step* poles is drawn **at random** (uniformly, without repetition and with a fixed seed, so the result is reproducible). The spectral clustering is applied to this subset.
-2. Every remaining pole is assigned to the set whose mean axis is closest, i.e. with the largest |**x** · **m**|.
+2. Every remaining pole is assigned to the set whose mean axis is closest, i.e. with the largest $|\mathbf{x} \cdot \mathbf{m}|$.
 3. The mean orientation of each set is **recomputed using all the poles**, not only the subset.
 
 If the cloud has fewer poles than the limit, all of them are used and no subsampling takes place.
@@ -98,33 +102,33 @@ The *Rotated space* option is only available when a rotation matrix exists.
 | Parameter | Default | Description |
 |---|---|---|
 | **Analysis space** | Space selected in the main window | *Original space* or *Rotated space* (see 3.1). |
-| **Sigma** | 0.12 | Scale of the affinity between poles (σ). |
-| **Number of sets K** | empty (automatic) | Number of sets to extract. If empty, K is selected automatically. |
-| **Automatic K method** | eigengap | `eigengap` or `silhouette`. Only used if K is empty. |
-| **Maximum K (automatic)** | 8 | Largest K considered in the automatic selection (minimum 2). |
+| **Sigma ($\sigma$)** | 0.12 | Scale of the affinity between poles ($\sigma$). |
+| **Number of sets $K$** | empty (automatic) | Number of sets to extract. If empty, $K$ is selected automatically. |
+| **Automatic $K$ method** | eigengap | `eigengap` or `silhouette`. Only used if $K$ is empty. |
+| **Maximum $K$ (automatic)** | 8 | Largest $K$ considered in the automatic selection (minimum 2). |
 | **Maximum points in spectral step** | 3000 | Maximum number of poles (randomly selected) used to build the affinity matrix. |
 | **Show legend** | on | Shows or hides the legend on the stereonet. |
 | **Include centroid orientation in legend** | on | Adds the dip direction / dip of every centroid to the legend. Only available when the legend is shown. |
 
 ### 4.1 Recommended values
 
-**Sigma**
+**Sigma ($\sigma$)**
 - The reference paper recommends **0.10 – 0.15**; the default is **0.12**.
-- **Smaller σ** (≈ 0.10): similarity decays quickly, so sets are separated more strictly. If it is too small, a single set may be split into two.
-- **Larger σ** (≈ 0.15): neighbouring poles are merged more easily. If it is too large, two close sets may be merged.
-- Practical rule: *increase* σ if one set appears divided; *decrease* it if two sets appear merged.
+- **Smaller $\sigma$** ($\approx 0.10$): similarity decays quickly, so sets are separated more strictly. If it is too small, a single set may be split into two.
+- **Larger $\sigma$** ($\approx 0.15$): neighbouring poles are merged more easily. If it is too large, two close sets may be merged.
+- Practical rule: *increase* $\sigma$ if one set appears divided; *decrease* it if two sets appear merged.
 
-**Number of sets K**
+**Number of sets $K$**
 - If you already know the number of sets from the density plot (typically **3–5** in rock slopes), enter it. This is the most robust option.
-- If you leave it empty, start with **eigengap**, which is fast. Use **silhouette** when the data are noisy or the eigengap gives a doubtful result; it is slower because it computes the clustering for every K.
+- If you leave it empty, start with **eigengap**, which is fast. Use **silhouette** when the data are noisy or the eigengap gives a doubtful result; it is slower because it computes the clustering for every $K$.
 - The *silhouette* value shown in the status line (close to 1 = well separated sets) helps to compare different runs.
 
-**Maximum K**
+**Maximum $K$**
 - 8 is a safe upper bound. Most rock slopes have between 3 and 6 sets. Lower values speed up the *silhouette* method.
 
 **Maximum points in spectral step**
 - **2000 – 4000** is usually enough to detect the sets reliably.
-- Larger values give a denser sampling but are slower and need much more memory (cost ∝ N²). The eigendecomposition of a 3000 × 3000 matrix takes a few seconds; 10000 × 10000 may take minutes and several GB of RAM.
+- Larger values give a denser sampling but are slower and need much more memory (cost $\propto N^2$). The eigendecomposition of a $3000 \times 3000$ matrix takes a few seconds; $10000 \times 10000$ may take minutes and several GB of RAM.
 - If the cloud contains a small set with few poles, a larger value reduces the chance of missing it in the random subset.
 
 **Legend options**
@@ -138,7 +142,7 @@ When *Calculate* is pressed, a progress window is shown (it can be cancelled), a
 
 ### 5.1 Status line
 
-Summary of the run: number of sets **K**, **σ**, the **silhouette** score, the number of poles used (and how many in the spectral step) and the analysis space.
+Summary of the run: number of sets **$K$**, **$\sigma$**, the **silhouette** score, the number of poles used (and how many in the spectral step) and the analysis space.
 
 ### 5.2 Results table
 
@@ -173,9 +177,9 @@ The stereonet has compass labels in the original space and no labels in the rota
 
 ## 6. Tips and limitations
 
-- The result is **a proposal**: compare it with the density plot and with the geological knowledge of the site. If a set is split or two sets are merged, adjust σ or fix K manually.
+- The result is **a proposal**: compare it with the density plot and with the geological knowledge of the site. If a set is split or two sets are merged, adjust $\sigma$ or fix $K$ manually.
 - The clustering is based **only on orientation**, not on spatial position. Parallel discontinuities from different parts of the slope will belong to the same set. For the spatial grouping of facets, use *Step 3: Spatial Clustering*.
-- Poles near the boundary between two sets are always assigned to one of them; the percentage of such poles depends on σ.
+- Poles near the boundary between two sets are always assigned to one of them; the percentage of such poles depends on $\sigma$.
 - The subsampling uses a fixed seed, so repeating the analysis with the same parameters gives the same result.
 - The method requires **scikit-learn**.
 
