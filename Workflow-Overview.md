@@ -6,8 +6,8 @@
 
 ## 💡 Key Advantages of Native CloudCompare Integration
 
-* **Direct Point Cloud Preprocessing:** Users can leverage CloudCompare's full suite of editing tools prior to analysis—removing vegetation, cleaning structural noise, or segmenting specific rock faces.
-* **Flexible Normal Vector Sources:** DSEpy works directly with any pre-existing normal vectors assigned to the point cloud. Normals can be obtained via:
+- **Direct Point Cloud Preprocessing:** Users can leverage CloudCompare's full suite of editing tools prior to analysis—removing vegetation, cleaning structural noise, or segmenting specific rock faces.
+- **Flexible Normal Vector Sources:** DSEpy works directly with any pre-existing normal vectors assigned to the point cloud. Normals can be obtained via:
   1. Standard CloudCompare computation (`Edit` $\rightarrow$ `Normals` $\rightarrow$ `Compute`).
   2. The **Hough Normals** plugin (`Plugins` $\rightarrow$ `Hough Normals`).
   3. External software import (e.g., pre-calculated normals saved in `.ply`, `.e57`, or `.pts` files).
@@ -17,40 +17,44 @@
 ## 🔄 Complete Pipeline Diagram
 
 ```text
- ┌────────────────────────────────────────────────────────┐
- │        CloudCompare Preprocessing (Edit/Filter)        │
- │ • Noise/Vegetation removal & spatial segmentation     │
- │ • Compute normals (CC / Hough Normals / Imported)      │
- └───────────────────────────┬────────────────────────────┘
-                             │
-                             ▼
- ┌────────────────────────────────────────────────────────┐
- │ Stage 1: Colour Optimisation                           │
- │ • Map normals (Nx, Ny, Nz) to 3D color spaces          │
- │ • Visual orientation mapping (HSV, CIELAB, OKLCH...)   │
- └───────────────────────────┬────────────────────────────┘
-                             │
-                             ▼
- ┌────────────────────────────────────────────────────────┐
- │ Stage 2: Stereonet Analysis & Pole Identification      │
- │ • Spherical kernel density estimation (KDE)            │
- │ • Locate principal discontinuity set (DS) poles        │
- └───────────────────────────┬────────────────────────────┘
-                             │
-                             ▼
- ┌────────────────────────────────────────────────────────┐
- │ Stage 3: Point Cloud Set Classification                │
- │ • Angular proximity thresholding (theta)               │
- │ • Scalar field assignment per DS in CloudCompare       │
- └───────────────────────────┬────────────────────────────┘
-                             │
-                             ▼
- ┌────────────────────────────────────────────────────────┐
- │ Stage 4: Spatial Clustering & Geomechanical Metrics    │
- │ • DBSCAN spatial segmentation per family               │
- │ • Planar equation fitting (Fixed / Free orientation)   │
- │ • Spacing, Persistence, and 3D Facet Mesh extraction   │
- └────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────┐
+│         CloudCompare Preprocessing (Edit/Filter)       │
+│ • Noise/Vegetation removal & spatial segmentation     │
+│ • Compute normals (CC / Hough Normals / Imported)      │
+└───────────────────────────┬────────────────────────────┘
+                            │
+                            ▼
+┌────────────────────────────────────────────────────────┐
+│ Stage 1: Colour Optimisation & Orientation Visualisation│
+│ • Map normals (Nx, Ny, Nz) to 3D color spaces          │
+│ • Visual orientation mapping (HSV, CIELAB, OKLCH...)   │
+└───────────────────────────┬────────────────────────────┘
+                            │
+                            ├──────────────────────────────────────────┐
+                            │                                          │
+                            ▼                                          ▼
+┌────────────────────────────────────────┐ ┌────────────────────────────────────────┐
+│ Exploratory: Spectral Clustering Tool  │ │ Stage 2: Stereonet & Pole Density      │
+│ • Automatic estimation of set count K  │ │ • Spherical density estimation (KDE)   │
+│ • Objective centroid proposal (means)  │ │ • Identify density peaks on stereonet  │
+└───────────────────┬────────────────────┘ └───────────────────┬────────────────────┘
+                    │                                          │
+                    └───────────────────┬──────────────────────┘
+                                        │
+                                        ▼
+┌────────────────────────────────────────────────────────┐
+│ Stage 3: Point Cloud Set Classification                │
+│ • Angular proximity thresholding (theta)               │
+│ • Scalar field assignment per DS in CloudCompare       │
+└───────────────────────────┬────────────────────────────┘
+                            │
+                            ▼
+┌────────────────────────────────────────────────────────┐
+│ Stage 4: Spatial Clustering & Geomechanical Metrics    │
+│ • DBSCAN spatial segmentation per family               │
+│ • Planar equation fitting (Fixed / Free orientation)   │
+│ • Spacing, Persistence, and 3D Facet Mesh extraction   │
+└────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -58,8 +62,8 @@
 ## 🖥️ Interactive GUI Workflow & CloudCompare Integration
 
 ### 1. Point Cloud Connection & Active Entity
-* **DBTree Selection:** Upon launching DSEpy, the module automatically targets the active point cloud entity selected in CloudCompare's Database Tree (`DBTree`).
-* **Validation & Refresh:** If no point cloud is highlighted in CC, DSEpy notifies the user that no active entity is detected. To resolve this:
+- **DBTree Selection:** Upon launching DSEpy, the module automatically targets the active point cloud entity selected in CloudCompare's Database Tree (`DBTree`).
+- **Validation & Refresh:** If no point cloud is highlighted in CC, DSEpy notifies the user that no active entity is detected. To resolve this:
   1. Clean or segment your point cloud in CC if necessary.
   2. Ensure normal vectors $(N_x, N_y, N_z)$ are present (via CC `Edit > Normals`, Hough Normals, or file import).
   3. Highlight the target point cloud in CC's `DBTree`.
@@ -67,46 +71,56 @@
 
 ---
 
-### 2. Stage 1: Principal Poles Analysis (`1. Principal Poles` Tab)
-Once connected, switch to the **1. Principal poles** tab to begin processing:
+### 2. Stage 1 & Exploratory Analysis: Orientation Mapping & Spectral Clustering
 
-* **Cylindrical Colour Map Visualisation:** 
+- **Cylindrical Colour Map Visualisation (`1. Principal Poles` Tab):**
   Inspect structural orientation domains directly on the 3D model. If an optimized rotation matrix was previously calculated (via `Tools` $\rightarrow$ `Normal Colour Optimisation`), select it from the rotation dropdown menu; otherwise, DSEpy operates in the original geographic coordinate space.
-* **Stereonet Projection & Density Estimation:**
-  * Project normal vectors onto a lower-hemisphere stereonet using **Equal-angle** (Wulff) or **Equal-area** (Schmidt) projections.
+- **Exploratory Spectral Clustering (`Tools` $\rightarrow$ `Spectral Clustering...`):**
+  In addition to visual colour inspection, geologists can execute the *Spectral Clustering* tool. This unsupervised algorithm analyzes pole similarities to automatically propose:
+  * An objective estimate of the total number of discontinuity sets ($K$).
+  * The mean orientation centroids for each set.
+  * This provides essential data-driven guidance for evaluating pole density maxima in the stereonet stage.
+
+---
+
+### 3. Stage 2: Stereonet Analysis & Principal Pole Identification
+Switch to the **1. Principal poles** tab to perform stereonet analysis:
+
+- **Stereonet Projection & Density Estimation:**
+  * Project normal vectors onto a lower-hemisphere stereonet using **Equal-angle** (Wulff), **Equal-area** (Schmidt), or **Equal-proportion** projections.
   * Compute spherical Kernel Density Estimation (KDE) to generate density contours for poles and principal pole peaks [1].
-* **Principal Poles Summary & Manual Editing:**
+- **Principal Poles Summary & Manual Editing:**
   * Clicking the **Automatic calculation** button extracts density peaks and populates the **Principal Poles Summary** panel on the right [1, 2].
-  * Geologists can manually edit, reorder, add, or delete principal poles to reflect field observations.
-* **Pairwise Angles:**
+  * Combine the KDE density maxima with the proposal from the **Spectral Clustering** analysis to refine the choice of sets. Geologists can manually edit, reorder, add, or delete principal poles to reflect field observations.
+- **Pairwise Angles:**
   The **Pairwise Angles** table displays inter-set angular distances (in degrees) between all identified principal poles.
-* **Progressive Interface Unlocking:**
+- **Progressive Interface Unlocking:**
   Downstream workflow tabs (Clustering, Geomechanical metrics) remain disabled until point cloud classification and set assignments are computed.
 
 ---
 
-### 3. Stage 2: Point Classification & Scalar Field Assignment
+### 4. Stage 3: Point Classification & Scalar Field Assignment
 Assigning principal poles to individual points classifies the point cloud into Discontinuity Sets (DS) based on angular proximity ($\theta_{\text{threshold}}$) [1]:
 
-* **Scalar Field Generation:** DSEpy generates a new Scalar Field (SF) on the active point cloud in CloudCompare containing the set index for each point.
-* **Unclassified Points (Value 0):** Points exceeding the maximum angular threshold are designated as unclassified noise and assigned a scalar value of `0`.
-* **Filtering Unclassified Points in CloudCompare:**
+- **Scalar Field Generation:** DSEpy generates a new Scalar Field (SF) on the active point cloud in CloudCompare containing the set index for each point.
+- **Unclassified Points (Value 0):** Points exceeding the maximum angular threshold are designated as unclassified noise and assigned a scalar value of `0`.
+- **Filtering Unclassified Points in CloudCompare:**
   To isolate classified families, use CC's **Filter by Value** tool (`Edit` $\rightarrow$ `Scalar Fields` $\rightarrow$ `Filter by Value`):
   * **Minimum:** Set to `1` (excludes unassigned `0` points).
   * **Maximum:** Keep at the maximum family index.
-* **Iterative Classification Validation:**
+- **Iterative Classification Validation:**
   Inspect the provisional classification in CC's 3D window. If the set boundary assignments require refinement, return to DSEpy, adjust the principal pole orientations or thresholds, and re-run the point assignment. DSEpy will automatically overwrite the existing scalar field in CC.
 
 ---
 
-### 4. Stage 3: Spatial Cluster Analysis & Plane Extraction
+### 5. Stage 4: Spatial Cluster Analysis & Plane Extraction
 Once the provisional classification is accepted, DSEpy unlocks the **Cluster Analysis** tab:
 
-* **DBSCAN Clustering:** Point cloud sets are spatially segmented into individual joint faces using density-based spatial clustering (DBSCAN) [1, 2].
-* **Plane Fitting Options:** For each detected cluster, 3D plane equations are calculated under two modal conditions:
+- **DBSCAN Clustering:** Point cloud sets are spatially segmented into individual joint faces using density-based spatial clustering (DBSCAN) [1, 2].
+- **Plane Fitting Options:** For each detected cluster, 3D plane equations are calculated under two modal conditions:
   * **Fixed Orientation:** Constrains individual plane normals to the mean set pole direction.
   * **Free Orientation:** Performs an unconstrained local planar fit per cluster.
-* **Sensitivity Warning:** Cluster extraction depends heavily on DBSCAN parameters—specifically the search radius ($\epsilon$) and minimum points ($N_{\text{min}}$). Ensure parameters match the spatial resolution and point density of your dataset.
+- **Sensitivity Warning:** Cluster extraction depends heavily on DBSCAN parameters—specifically the search radius ($\epsilon$) and minimum points ($N_{\text{min}}$). Ensure parameters match the spatial resolution and point density of your dataset.
 
 ---
 
@@ -122,12 +136,13 @@ Once the provisional classification is accepted, DSEpy unlocks the **Cluster Ana
 ---
 
 ## 🔗 Next Steps
-* Learn about color mapping algorithms in [Color Optimization](Color-Optimization).
-* See details on density estimation and stereonets in [Stereonet & Poles](Stereonet-%26-Poles).
+- Learn about color mapping algorithms in [[Color-Optimization]].
+- See details on density estimation and stereonets in [[Stereonet-&-Poles]].
+- Learn about automated set identification in [[Spectral-Clustering]].
 
 ---
 
-## References
+## 📚 References
 
-1. **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass joints recognition from 3D point clouds*. Computers & Geosciences, 68, 38–52. [https://doi.org/10.1016/j.cageo.2014.03.014](https://doi.org/10.1016/j.cageo.2014.03.014)
-2. **Riquelme, A.** (2015). *Desarrollo de métodos para la caracterización del macizo rocoso mediante nubes de puntos 3D* (Doctoral dissertation, Universidad de Alicante). RUA Repository: [https://rua.ua.es/entities/publication/78d254b9-1a7b-49b1-a35a-c0edbdeeb225](https://rua.ua.es/entities/publication/78d254b9-1a7b-49b1-a35a-c0edbdeeb225)
+1. **Riquelme, A. J., Abellán, A., Tomás, R., & Jaboyedoff, M.** (2014). *A new approach for semi-automatic rock mass joints recognition from 3D point clouds*. Computers & Geosciences, 68, 38–52. https://doi.org/10.1016/j.cageo.2014.03.014
+2. **Riquelme, A.** (2015). *Desarrollo de métodos para la caracterización del macizo rocoso mediante nubes de puntos 3D* (Doctoral dissertation, Universidad de Alicante). RUA Repository: https://rua.ua.es/entities/publication/78d254b9-1a7b-49b1-a35a-c0edbdeeb225
