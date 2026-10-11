@@ -10,16 +10,16 @@ This guide covers system prerequisites, step-by-step installation with precise s
 
 Before setting up DSEpy, ensure your workstation meets the following requirements:
 
-* **Host Application:** [CloudCompare](https://www.cloudcompare.org/) **v2.14.beta (build 2024-09-26 or higher required)**. Older stable releases (such as v2.12 or v2.13) or earlier beta builds do not support the required Python bindings.
-* **CloudCompare Python Plugin:** Must be enabled during the installation of CloudCompare (ensure the Python plugin option is checked during the setup wizard).
+- **Host Application:** [CloudCompare](https://www.cloudcompare.org/) **v2.13.2 (Stable)** or **v2.14.beta (or higher)**. Starting from DSEpy v1.0.2, compatibility has been expanded to support CloudCompare v2.13.2 alongside current and upcoming v2.14+ releases.
+- **CloudCompare Python Plugin:** Must be enabled during the installation of CloudCompare (ensure the Python plugin option is checked during the setup wizard).
 
 ### Core Dependencies
 DSEpy requires the following Python libraries installed directly in CloudCompare's Python environment:
-* `numpy>=1.20.0,<2.0.0`: Vector mathematics and array operations (**must be NumPy 1.x** to maintain binary C-extension compatibility with CloudCompare plugins).
-* `scipy>=1.7.0`: Spatial indexing, KD-Trees, and advanced scientific routines.
-* `matplotlib>=3.5.0`: Stereonet projection rendering, density contours, and colormaps.
-* `Pillow>=9.0.0`: Image handling and icon processing for the GUI.
-* `colorcet>=3.0.0`: Perceptually uniform scientific colormaps for orientation visualization.
+- `numpy>=1.20.0,<2.0.0`: Vector mathematics and array operations (**must be NumPy 1.x** to maintain binary C-extension compatibility with CloudCompare plugins).
+- `scipy>=1.7.0`: Spatial indexing, KD-Trees, and advanced scientific routines.
+- `matplotlib>=3.5.0`: Stereonet projection rendering, density contours, and colormaps.
+- `Pillow>=9.0.0`: Image handling and icon processing for the GUI.
+- `colorcet>=3.0.0`: Perceptually uniform scientific colormaps for orientation visualization.
 
 ---
 
@@ -29,7 +29,7 @@ DSEpy requires the following Python libraries installed directly in CloudCompare
 Clone or extract DSEpy into a simple directory path **without spaces or special characters** (recommended path: `C:\CCPlugins\DSEPy`):
 
 ```bash
-git clone https://github.com/adririquelme/DSEpy.git C:\CCPlugins\DSEPy
+git clone [https://github.com/adririquelme/DSEpy.git](https://github.com/adririquelme/DSEpy.git) C:\CCPlugins\DSEPy
 ```
 
 ---
@@ -70,7 +70,11 @@ Since CloudCompare is typically installed in `C:\Program Files\`, installing Pyt
 ### Step 3: Run DSEpy in CloudCompare
 
 1. Open **CloudCompare**.
-2. Load your 3D point cloud and ensure normal vectors have been calculated (**Edit > Normals > Compute**).
+2. Load your 3D point cloud and prepare normal vectors according to your CloudCompare version:
+   * **CloudCompare v2.14.beta (and upcoming stable releases):** Compute normal vectors via **Edit > Normals > Compute**. The Python runtime passes normal vectors natively to DSEpy.
+   * **CloudCompare v2.13.2 (Stable, DSEpy v1.0.2+):** Due to limitations in how the embedded Python runtime in v2.13.2 transfers vector attributes to Python, normal components must be exported to scalar fields prior to launching the script:
+     1. Compute normal vectors via **Edit > Normals > Compute**.
+     2. Convert normal vectors to scalar fields via **Edit > Scalar fields > Export normals to SF(s)** and select all three components (`Nx`, `Ny`, and `Nz`). DSEpy automatically detects these scalar fields and uses them as standard point normals.
 3. Open the **Python Console** from the main toolbar or menu (**Plugins > Python Console**).
 4. Execute the launcher script:
 
@@ -119,14 +123,14 @@ Users and contributors can easily add support for a new language without compili
 4. **Save and Restart**: Save the file inside the `locales/` directory and restart DSEpy—the new language will automatically appear in the interface language dropdown menu.
 
 ### Translation Guidelines & Best Practices
-* **Format Placeholders**: Preserve dynamic variable placeholders (e.g., `{0}`, `{count}`, `%s`) as they appear in the original text.
-* **Special Characters & Escaping**: If a double quote (`"`) appears within a string value, escape it with a backslash (`\"`).
-* **UTF-8 Encoding**: Always save translation JSON files with **UTF-8 encoding** to ensure correct rendering of special characters, accents, and non-Latin scripts.
+- **Format Placeholders**: Preserve dynamic variable placeholders (e.g., `{0}`, `{count}`, `%s`) as they appear in the original text.
+- **Special Characters & Escaping**: If a double quote (`"`) appears within a string value, escape it with a backslash (`\"`).
+- **UTF-8 Encoding**: Always save translation JSON files with **UTF-8 encoding** to ensure correct rendering of special characters, accents, and non-Latin scripts.
 
 ---
 
 ## 🔗 Next Steps
 
-* Get an overview of the full analysis process in [Workflow Overview](Workflow-Overview).
-* Learn how to calculate point normals and set poles in [Stereonet & Poles](Stereonet-%26-Poles).
-* Explore orientation grouping in [Set Classification](Set-Classification).
+- Get an overview of the full analysis process in [Workflow Overview](Workflow-Overview).
+- Learn how to calculate point normals and set poles in [Stereonet & Poles](Stereonet-%26-Poles).
+- Explore orientation grouping in [Set Classification](Set-Classification).
