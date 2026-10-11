@@ -15,11 +15,15 @@ Before setting up DSEpy, ensure your workstation meets the following requirement
 
 ### Core Dependencies
 DSEpy requires the following Python libraries installed directly in CloudCompare's Python environment:
-- `numpy>=1.20.0,<2.0.0`: Vector mathematics and array operations (**must be NumPy 1.x** to maintain binary C-extension compatibility with CloudCompare plugins).
-- `scipy>=1.7.0`: Spatial indexing, KD-Trees, and advanced scientific routines.
-- `matplotlib>=3.5.0`: Stereonet projection rendering, density contours, and colormaps.
-- `Pillow>=9.0.0`: Image handling and icon processing for the GUI.
-- `colorcet>=3.0.0`: Perceptually uniform scientific colormaps for orientation visualization.
+- `numpy`: Vector mathematics and array operations.
+- `scipy`: Spatial indexing, KD-Trees, and advanced scientific routines.
+- `matplotlib`: Stereonet projection rendering, density contours, and colormaps.
+- `Pillow`: Image handling and icon processing for the GUI.
+- `scikit-learn>=1.3.0`: Spectral clustering algorithms (K-means, silhouette analysis) and HDBSCAN for orientation and spatial clustering.
+
+### Optional Dependencies
+- `colorcet`: Additional perceptually uniform scientific colormaps for orientation visualization.
+- `pyvista`: Interactive 3D visualization of normal vectors and orientation spheres.
 
 ---
 
@@ -70,13 +74,19 @@ Since CloudCompare is typically installed in `C:\Program Files\`, installing Pyt
 ### Step 3: Run DSEpy in CloudCompare
 
 1. Open **CloudCompare**.
-2. Load your 3D point cloud and prepare normal vectors according to your CloudCompare version:
-   * **CloudCompare v2.14.beta (and upcoming stable releases):** Compute normal vectors via **Edit > Normals > Compute**. The Python runtime passes normal vectors natively to DSEpy.
-   * **CloudCompare v2.13.2 (Stable, DSEpy v1.0.2+):** Due to limitations in how the embedded Python runtime in v2.13.2 transfers vector attributes to Python, normal components must be exported to scalar fields prior to launching the script:
-     1. Compute normal vectors via **Edit > Normals > Compute**.
-     2. Convert normal vectors to scalar fields via **Edit > Scalar fields > Export normals to SF(s)** and select all three components (`Nx`, `Ny`, and `Nz`). DSEpy automatically detects these scalar fields and uses them as standard point normals.
-3. Open the **Python Console** from the main toolbar or menu (**Plugins > Python Console**).
-4. Execute the launcher script:
+2. Load your 3D point cloud and ensure it contains **normal vectors**. Normal vectors are required for DSEpy analysis, but they can be computed or acquired using any preferred method:
+   * **Standard CloudCompare computation:** **Edit > Normals > Compute**
+   * **Plugin estimation:** Hough Transform plugin, RANSAC, or other normal estimation tools.
+   * **Imported normals:** Normal vectors pre-calculated and loaded directly with the point cloud file.
+
+3. Depending on your CloudCompare version, handle normal vectors as follows:
+   * **CloudCompare v2.14.beta (and upcoming stable releases):** The Python runtime passes normal vectors natively to DSEpy. No extra steps are required.
+   * **CloudCompare v2.13.2 (Stable, DSEpy v1.0.2+):** Due to limitations in how the embedded Python runtime in v2.13.2 transfers vector attributes to Python, normal components must be exported to scalar fields before launching DSEpy:
+     1. Ensure normal vectors exist on the point cloud.
+     2. Convert normal vectors to scalar fields via **Edit > Scalar fields > Export normals to SF(s)** and select all three components (`Nx`, `Ny`, and `Nz`). DSEpy automatically detects these scalar fields and processes them as point normals.
+
+4. Open the **Python Console** from the main toolbar or menu (**Plugins > Python Console**).
+5. Execute the launcher script:
 
 ```python
 exec(open("C:/CCPlugins/DSEPy/main_gui_v100.py").read())
