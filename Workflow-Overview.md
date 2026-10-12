@@ -116,11 +116,13 @@ Assigning principal poles to individual points classifies the point cloud into D
 ### 5. Stage 4: Spatial Cluster Analysis & Plane Extraction
 Once the provisional classification is accepted, DSEpy unlocks the **Cluster Analysis** tab:
 
-- **DBSCAN Clustering:** Point cloud sets are spatially segmented into individual joint faces using density-based spatial clustering (DBSCAN) [1, 2].
+- **Spatial Clustering (DBSCAN / HDBSCAN):** Point cloud sets are spatially segmented into individual clusters representing distinct discontinuity planes or joint faces [1, 2]. DSEpy offers two density-based clustering algorithms to suit different point cloud structures:
+  * **DBSCAN:** Traditional density-based spatial clustering requiring a fixed search radius ($\epsilon$) and minimum neighbor count ($N_{\text{min}}$). Ideal for datasets with homogeneous point density.
+  * **HDBSCAN:** Hierarchical density-based clustering that automatically detects clusters across varying point densities without requiring a fixed search radius parameter.
 - **Plane Fitting Options:** For each detected cluster, 3D plane equations are calculated under two modal conditions:
   * **Fixed Orientation:** Constrains individual plane normals to the mean set pole direction.
   * **Free Orientation:** Performs an unconstrained local planar fit per cluster.
-- **Sensitivity Warning:** Cluster extraction depends heavily on DBSCAN parameters—specifically the search radius ($\epsilon$) and minimum points ($N_{\text{min}}$). Ensure parameters match the spatial resolution and point density of your dataset.
+- **Sensitivity & Parameter Tuning:** Cluster extraction quality depends on parameter configuration. For **DBSCAN**, adjust search radius ($\epsilon$) and minimum points ($N_{\text{min}}$) according to the spatial resolution of the cloud. For **HDBSCAN**, tune the minimum cluster size (`min_cluster_size`) and minimum samples (`min_samples`) to control cluster extraction density.
 
 ---
 
