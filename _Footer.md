@@ -8,6 +8,6 @@
 [A new approach for semi-automatic rock mass joints recognition from 3D point clouds](https://www.sciencedirect.com/science/article/pii/S0098300414000740)  
 *Computers & Geosciences (2014)*
 
-[🏠 Repository](https://github.com/your-username/dsepy) • [🐛 Report an Issue](https://github.com/your-username/dsepy/issues) • [💬 Discussions](https://github.com/your-username/dsepy/discussions)
+[🏠 Repository](https://github.com/adririquelme/dsepy) • [🐛 Report an Issue](https://github.com/adririquelme/dsepy/issues) • [💬 Discussions](https://github.com/adririquelme/dsepy/discussions)
 
 </div>
