@@ -31,7 +31,7 @@ The point assignment mechanism can be conceptualized geometrically using an **ac
 
 <img width="auto" alt="Acceptance cone threshold interpretation" src="https://github.com/user-attachments/assets/4233467c-2883-49e5-83e0-d14edeacba88" />
 
-*Geometric interpretation of the angular threshold ($\theta_{\text{threshold}}$) as an acceptance cone centered on the principal pole mean vector (axis shown in red). Normal vectors lying within the cone aperture are assigned to the corresponding set family, whereas those falling outside remain unclassified.*
+*Geometric interpretation of the angular threshold (<i>θ</i><sub>threshold</sub>) as an acceptance cone centered on the principal pole mean vector (axis shown in red). Normal vectors lying within the cone aperture are assigned to the corresponding set family, whereas those falling outside remain unclassified.*
 
 As illustrated in the diagram, an acceptance cone is constructed around the central axis defined by the mean normal vector of the principal pole (shown in red). The cone aperture—defined by the angle between its generator line and central axis—corresponds directly to the angular tolerance threshold (<i>θ</i><sub>threshold</sub>). Any point whose normal vector falls inside this acceptance cone is assigned to that principal pole class. Conversely, normal vectors located outside the acceptance cones of all principal poles remain unclassified.
 
