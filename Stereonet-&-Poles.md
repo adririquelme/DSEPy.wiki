@@ -129,6 +129,16 @@ DSEpy extracts principal poles automatically using an iterative angular exclusio
 
 ---
 
+### 1.5 Experimental Pole Detection: Spectral Clustering
+
+In addition to the standard KDE-based density peak extraction described above, DSEpy incorporates an experimental pole identification module accessible via **Tools > Spectral Clustering**.
+
+This tool serves as an auxiliary testing framework to explore alternative manifold-learning and graph-based clustering techniques for identifying principal orientation poles. Rather than relying purely on continuous grid density estimation, spectral clustering constructs an orientation affinity matrix from point cloud unit normals to isolate distinct directional groupings.
+
+> 💡 **Note on Usage:** Spectral Clustering is designed as an experimental research feature to complement and support—not replace—the classic KDE density estimation workflow of DSE. For detailed theoretical foundations, parameter tuning, and step-by-step application of this tool, refer to the dedicated wiki page: [[Spectral Clustering|Spectral-Clustering]].
+
+---
+
 ## 2. Interactive GUI Workflow in DSEpy
 
 Principal pole identification and editing take place in the **1. Principal poles** tab.
@@ -148,6 +158,7 @@ Principal pole identification and editing take place in the **1. Principal poles
 2. **Review Automatic Detections:**
    * DSEpy automatically computes the density distribution and extracts principal poles, populating the **Principal Poles Summary** table.
    * The table displays Set ID ($J_1, J_2, \dots$), Dip Direction ($^\circ$), Dip ($^\circ$), relative Density (%), Fisher concentration ($K$), and assigned point count ($N$).
+   * *(Optional)* Alternatively, you can test automatic pole identification using the experimental Spectral Clustering tool via **Tools > Spectral Clustering**.
 3. **Manual Editing and Refinement:**
    Geologists can manually refine automatic detections using the lower control buttons:
    * **Add Custom Pole:** Enter manual Dip Direction and Dip values to insert known field sets.
@@ -203,7 +214,7 @@ $$\theta_{ij} = \arccos\left( \vert{}\mathbf{n}_i \cdot \mathbf{n}_j\vert{} \rig
 | :--- | :--- |
 | **Author** | ISRM Commission on Standardization of Laboratory and Field Tests |
 | **Title** | Suggested methods for the quantitative description of discontinuities in rock masses |
-| **Journal** | International Journal of Rock Mechanics and Mining Sciences & Geomechanics Abstracts |
+| **Journal** | International Journal of Rock Mechanics and Mining Sciences \& Geomechanics Abstracts |
 | **Volume / Pages** | Vol. 15, pp. 319–368 |
 | **Publication Year** | 1978 |
 | **Publisher** | Pergamon Press Ltd |
@@ -276,5 +287,6 @@ $$\theta_{ij} = \arccos\left( \vert{}\mathbf{n}_i \cdot \mathbf{n}_j\vert{} \rig
 ---
 
 ## 🔗 Next Steps
+- Explore the experimental pole detection alternative in [[Spectral Clustering|Spectral-Clustering]].
 - Learn about point cloud set classification in [[Set-Classification]].
 - Learn about spatial cluster analysis and 3D facet extraction in [[Clustering-&-Facets]].
