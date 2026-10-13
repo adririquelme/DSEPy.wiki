@@ -56,7 +56,7 @@ This integration allows real-time visual assessment of family boundaries both in
 
 Classification is executed within the **2. DS classification** tab.
 
-<img src="https://github.com/user-attachments/assets/4bfd2206-2912-449b-9493-286f39debdc2" alt="fig1_ds_classification_tab" width="100%" />
+<img width="auto" alt="fig1_ds_classification_tab_v02" src="https://github.com/user-attachments/assets/4004e8cd-b417-4d99-94f3-9b6997214866" />
 
 *DSEpy Stage 2 Interface: Set classification parameters and point cloud family distribution summary.*
 
@@ -77,7 +77,7 @@ Classification is executed within the **2. DS classification** tab.
 ### 3.1 Poles by Family Stereonet
 In addition to 3D cloud rendering, DSEpy provides a dedicated **Poles by Family** stereogram plot. This visual diagnostic tool renders all point cloud poles color-coded according to their assigned discontinuity set family:
 
-<img src="https://github.com/user-attachments/assets/be3832d6-2f31-404e-a22e-7b0be9c83b97" alt="Figure_4_polesbyfamily" width="100%" />
+<img width="auto" alt="Figure_4_polesbyfamily_v02" src="https://github.com/user-attachments/assets/c07fd168-d41a-4eaf-8224-960951af735b" />
 
 *Stereogram plot showing point cloud poles color-coded by assigned discontinuity family (J1, J2, J3) with unclassified points in grey and mean principal poles marked in yellow.*
 
@@ -93,7 +93,7 @@ In addition to 3D cloud rendering, DSEpy provides a dedicated **Poles by Family*
 
 Switch to CloudCompare's 3D window and select the active scalar field `DS_family` to verify family assignments directly on the rock mass geometry.
 
-<img src="https://github.com/user-attachments/assets/1b2ec124-70dd-4d40-8366-a07bee5849ab" alt="fig2_cc_classified_cloud" width="100%" />
+<img width="auto" alt="fig2_cc_classified_cloud_v02" src="https://github.com/user-attachments/assets/f33a634e-8576-4a70-861a-8e66d680a30e" />
 
 *3D Point Cloud in CloudCompare color-coded by the newly generated Discontinuity Set scalar field.*
 
