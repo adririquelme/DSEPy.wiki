@@ -12,19 +12,28 @@ For every point <i>i</i> in the point cloud with unit normal vector <b>n</b><sub
 $$\theta_{i,k} = \arccos\left( |\mathbf{n}_i \cdot \mathbf{p}_k| \right) \cdot \frac{180^\circ}{\pi}$$
 
 Where:
-* <b>n</b><sub><i>i</i></sub> · <b>p</b><sub><i>k</i></sub> represents the dot product between the point normal vector <b>n</b><sub><i>i</i></sub> and the <i>k</i>-th set mean pole vector <b>p</b><sub><i>k</i></sub>.
-* Absolute value |·| accounts for normal vector orientation invariance in planar geometry.
+- <b>n</b><sub><i>i</i></sub> · <b>p</b><sub><i>k</i></sub> represents the dot product between the point normal vector <b>n</b><sub><i>i</i></sub> and the <i>k</i>-th set mean pole vector <b>p</b><sub><i>k</i></sub>.
+- Absolute value |·| accounts for normal vector orientation invariance in planar geometry.
 
 ---
 
-### 1.2 Point Assignment Rule & Unclassified Thresholding
+### 1.2 Point Assignment Rule & Acceptance Cone Concept
 A point <i>i</i> is assigned to the principal pole set <i>k</i><sup>*</sup> that minimizes the angular distance, provided the minimum angle does not exceed the user-defined maximum angular tolerance threshold (<i>θ</i><sub>threshold</sub>):
 
 $$k^* = \arg\min_{k \in \{1, \dots, K\}} \theta_{i,k} \quad \text{subject to} \quad \theta_{i,k^*} \le \theta_{\text{threshold}}$$
 
 #### Classification Outcomes:
-* **Assigned Point** (<i>k</i><sup>*</sup> ∈ {1, 2, ..., <i>K</i>}): The point belongs to Discontinuity Set <i>J</i><sub><i>k</i><sup>*</sup></sub>.
-* **Unclassified Point** (<i>k</i><sup>*</sup> = 0): If <i>θ</i><sub><i>i,k</i><sup>*</sup></sub> > <i>θ</i><sub>threshold</sub> for all principal poles, the point exceeds the maximum allowable orientation dispersion. It is flagged as unclassified background noise and assigned the scalar value `0`.
+- **Assigned Point** (<i>k</i><sup>*</sup> ∈ {1, 2, ..., <i>K</i>}): The point belongs to Discontinuity Set <i>J</i><sub><i>k</i><sup>*</sup></sub>.
+- **Unclassified Point** (<i>k</i><sup>*</sup> = 0): If <i>θ</i><sub><i>i,k</i><sup>*</sup></sub> > <i>θ</i><sub>threshold</sub> for all principal poles, the point exceeds the maximum allowable orientation dispersion. It is flagged as unclassified background noise and assigned the scalar value `0`.
+
+#### Geometric Interpretation: The Acceptance Cone
+The point assignment mechanism can be conceptualized geometrically using an **acceptance cone** centered on each principal pole vector:
+
+<img width="auto" alt="Acceptance cone threshold interpretation" src="https://github.com/user-attachments/assets/4233467c-2883-49e5-83e0-d14edeacba88" />
+
+*Geometric interpretation of the angular threshold ($\theta_{\text{threshold}}$) as an acceptance cone centered on the principal pole mean vector (axis shown in red). Normal vectors lying within the cone aperture are assigned to the corresponding set family, whereas those falling outside remain unclassified.*
+
+As illustrated in the diagram, an acceptance cone is constructed around the central axis defined by the mean normal vector of the principal pole (shown in red). The cone aperture—defined by the angle between its generator line and central axis—corresponds directly to the angular tolerance threshold (<i>θ</i><sub>threshold</sub>). Any point whose normal vector falls inside this acceptance cone is assigned to that principal pole class. Conversely, normal vectors located outside the acceptance cones of all principal poles remain unclassified.
 
 ---
 
@@ -48,6 +57,7 @@ This integration allows real-time visual assessment of family boundaries both in
 Classification is executed within the **2. DS classification** tab.
 
 <img src="https://github.com/user-attachments/assets/4bfd2206-2912-449b-9493-286f39debdc2" alt="fig1_ds_classification_tab" width="100%" />
+
 *DSEpy Stage 2 Interface: Set classification parameters and point cloud family distribution summary.*
 
 ### Step-by-Step Procedure
@@ -68,13 +78,14 @@ Classification is executed within the **2. DS classification** tab.
 In addition to 3D cloud rendering, DSEpy provides a dedicated **Poles by Family** stereogram plot. This visual diagnostic tool renders all point cloud poles color-coded according to their assigned discontinuity set family:
 
 <img src="https://github.com/user-attachments/assets/be3832d6-2f31-404e-a22e-7b0be9c83b97" alt="Figure_4_polesbyfamily" width="100%" />
+
 *Stereogram plot showing point cloud poles color-coded by assigned discontinuity family (J1, J2, J3) with unclassified points in grey and mean principal poles marked in yellow.*
 
 #### Diagnostic Advantages:
-* **Cluster Dispersion Verification:** Allows immediate evaluation of orientation spread for each joint set (e.g., <i>J</i><sub>1</sub> in blue, <i>J</i><sub>2</sub> in orange, <i>J</i><sub>3</sub> in green).
-* **Unclassified Point Inspection:** Unclassified points (<i>k</i><sup>*</sup> = 0, grey points) are clearly visible outside the set boundaries or scattered randomly across the grid.
-* **Overlapping Boundary Identification:** Helps detect if the angular threshold (<i>θ</i><sub>threshold</sub>) is too large, causing adjacent joint family clusters to touch or overlap.
-* **Principal Pole Alignment:** Mean principal poles are highlighted as yellow labelled markers (<i>J</i><sub>1</sub>, <i>J</i><sub>2</sub>, <i>J</i><sub>3</sub>) at the centroid of each assigned cluster.
+- **Cluster Dispersion Verification:** Allows immediate evaluation of orientation spread for each joint set (e.g., <i>J</i><sub>1</sub> in blue, <i>J</i><sub>2</sub> in orange, <i>J</i><sub>3</sub> in green).
+- **Unclassified Point Inspection:** Unclassified points (<i>k</i><sup>*</sup> = 0, grey points) are clearly visible outside the set boundaries or scattered randomly across the grid.
+- **Overlapping Boundary Identification:** Helps detect if the angular threshold (<i>θ</i><sub>threshold</sub>) is too large, causing adjacent joint family clusters to touch or overlap.
+- **Principal Pole Alignment:** Mean principal poles are highlighted as yellow labelled markers (<i>J</i><sub>1</sub>, <i>J</i><sub>2</sub>, <i>J</i><sub>3</sub>) at the centroid of each assigned cluster.
 
 ---
 
@@ -83,6 +94,7 @@ In addition to 3D cloud rendering, DSEpy provides a dedicated **Poles by Family*
 Switch to CloudCompare's 3D window and select the active scalar field `DS_family` to verify family assignments directly on the rock mass geometry.
 
 <img src="https://github.com/user-attachments/assets/1b2ec124-70dd-4d40-8366-a07bee5849ab" alt="fig2_cc_classified_cloud" width="100%" />
+
 *3D Point Cloud in CloudCompare color-coded by the newly generated Discontinuity Set scalar field.*
 
 ---
@@ -126,5 +138,5 @@ If visual inspection in the **Poles by Family** stereonet or CloudCompare reveal
 ---
 
 ## 🔗 Next Steps
-* Learn about spatial cluster segmentation and 3D facet extraction in [[Clustering-&-Facets]].
-* Return to principal pole extraction in [[Stereonet-&-Poles]].
+- Learn about spatial cluster segmentation and 3D facet extraction in [[Clustering-&-Facets]].
+- Return to principal pole extraction in [[Stereonet-&-Poles]].
