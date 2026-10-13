@@ -33,7 +33,7 @@ DSEpy requires the following Python libraries installed directly in CloudCompare
 Clone or extract DSEpy into a simple directory path **without spaces or special characters** (recommended path: `C:\CCPlugins\DSEPy`):
 
 ```bash
-git clone [https://github.com/adririquelme/DSEpy.git](https://github.com/adririquelme/DSEpy.git) C:\CCPlugins\DSEPy
+git clone https://github.com/adririquelme/DSEpy.git C:\CCPlugins\DSEPy
 ```
 
 ---
