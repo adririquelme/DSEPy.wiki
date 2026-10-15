@@ -30,11 +30,13 @@ DSEpy requires the following Python libraries installed directly in CloudCompare
 ## 2. Setup & Execution Steps
 
 ### Step 1: Download or Clone DSEpy
-Clone or extract DSEpy into a simple directory path **without spaces or special characters** (recommended path: `C:\CCPlugins\DSEPy`):
+Clone or extract DSEpy into a simple directory path **without spaces or special characters** (recommended default path: `C:\CCPlugins\DSEPy`):
 
 ```bash
-git clone https://github.com/adririquelme/DSEpy.git C:\CCPlugins\DSEPy
+git clone [https://github.com/adririquelme/DSEpy.git](https://github.com/adririquelme/DSEpy.git) C:\CCPlugins\DSEPy
 ```
+
+> 💡 **Note:** While `C:\CCPlugins\DSEPy` is the recommended default path, you can extract DSEpy into any custom folder. If you choose a custom directory, refer to the `runpy` execution method in **Step 3**.
 
 ---
 
@@ -86,11 +88,18 @@ Since CloudCompare is typically installed in `C:\Program Files\`, installing Pyt
      2. Convert normal vectors to scalar fields via **Edit > Scalar fields > Export normals to SF(s)** and select all three components (`Nx`, `Ny`, and `Nz`). DSEpy automatically detects these scalar fields and processes them as point normals.
 
 4. Open the **Python Console** from the main toolbar or menu (**Plugins > Python Console**).
-5. Execute the launcher script:
+5. Execute the launcher script using one of the following methods depending on your setup:
 
-```python
-exec(open("C:/CCPlugins/DSEPy/main_gui_v100.py").read())
-```
+   * **Standard Execution (Recommended default path `C:\CCPlugins\DSEPy`):**
+     ```python
+     exec(open("C:/CCPlugins/DSEPy/main_gui.py").read())
+     ```
+
+   * **Custom Path Execution (Universal method via `runpy`):**
+     If DSEpy is installed in a custom folder, use `runpy` so the application can resolve its internal plugin directories dynamically:
+     ```python
+     import runpy; runpy.run_path(r"C:\path\to\your\DSEpy\main_gui.py", run_name="__main__")
+     ```
 
 ---
 
