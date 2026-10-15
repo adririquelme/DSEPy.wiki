@@ -30,10 +30,14 @@ DSEpy requires the following Python libraries installed directly in CloudCompare
 ## 2. Setup & Execution Steps
 
 ### Step 1: Download or Clone DSEpy
-Clone or extract DSEpy into a simple directory path **without spaces or special characters** (recommended default path: `C:\CCPlugins\DSEPy`):
+Clone or extract DSEpy into a simple directory path **without spaces or special characters** (recommended default path: `C:\CCPlugins\DSEPy`).
 
-```bash
-git clone [https://github.com/adririquelme/DSEpy.git](https://github.com/adririquelme/DSEpy.git) C:\CCPlugins\DSEPy
+Open Command Prompt (CMD) or PowerShell and run:
+
+```cmd
+mkdir C:\CCPlugins
+cd C:\CCPlugins
+git clone [https://github.com/adririquelme/DSEpy.git](https://github.com/adririquelme/DSEpy.git) DSEPy
 ```
 
 > 💡 **Note:** While `C:\CCPlugins\DSEPy` is the recommended default path, you can extract DSEpy into any custom folder. If you choose a custom directory, refer to the execution options in **Step 3**.
