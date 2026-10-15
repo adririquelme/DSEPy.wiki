@@ -38,6 +38,7 @@ Choose one of the following methods to obtain DSEpy and place it in the recommen
   3. Extract the contents of the ZIP file directly into `C:\CCPlugins\DSEPy` (create the `C:\CCPlugins` folder if it does not exist). Ensure that `main_gui.py` is located directly at `C:\CCPlugins\DSEPy\main_gui.py`.
 
 * **Option B: Clone via Git (For users with Git installed)**
+  If you do not have Git installed on your system, you can download it from [git-scm.com](https://git-scm.com/).
   Open Command Prompt (CMD) or PowerShell and run:
   ```cmd
   if not exist C:\CCPlugins mkdir C:\CCPlugins
