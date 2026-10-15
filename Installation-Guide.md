@@ -30,17 +30,22 @@ DSEpy requires the following Python libraries installed directly in CloudCompare
 ## 2. Setup & Execution Steps
 
 ### Step 1: Download or Clone DSEpy
-Clone or extract DSEpy into a simple directory path **without spaces or special characters** (recommended default path: `C:\CCPlugins\DSEPy`).
+Choose one of the following methods to obtain DSEpy and place it in the recommended directory (`C:\CCPlugins\DSEPy`):
 
-Open Command Prompt (CMD) or PowerShell and run:
+* **Option A: Download ZIP (Recommended for most users - No Git required)**
+  1. Go to the [DSEpy GitHub Repository](https://github.com/adririquelme/DSEpy).
+  2. Click the green **Code** button and select **Download ZIP**.
+  3. Extract the contents of the ZIP file directly into `C:\CCPlugins\DSEPy` (create the `C:\CCPlugins` folder if it does not exist). Ensure that `main_gui.py` is located directly at `C:\CCPlugins\DSEPy\main_gui.py`.
 
-```cmd
-mkdir C:\CCPlugins
-cd C:\CCPlugins
-git clone [https://github.com/adririquelme/DSEpy.git](https://github.com/adririquelme/DSEpy.git) DSEPy
-```
+* **Option B: Clone via Git (For users with Git installed)**
+  Open Command Prompt (CMD) or PowerShell and run:
+  ```cmd
+  if not exist C:\CCPlugins mkdir C:\CCPlugins
+  cd C:\CCPlugins
+  git clone [https://github.com/adririquelme/DSEpy.git](https://github.com/adririquelme/DSEpy.git) DSEPy
+  ```
 
-> 💡 **Note:** While `C:\CCPlugins\DSEPy` is the recommended default path, you can extract DSEpy into any custom folder. If you choose a custom directory, refer to the execution options in **Step 3**.
+> 💡 **Note:** While `C:\CCPlugins\DSEPy` is the recommended default path, you can place DSEpy in any custom folder. If you use a custom directory, refer to the custom execution methods in **Step 3**.
 
 ---
 
