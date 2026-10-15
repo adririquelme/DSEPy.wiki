@@ -36,7 +36,7 @@ Clone or extract DSEpy into a simple directory path **without spaces or special 
 git clone [https://github.com/adririquelme/DSEpy.git](https://github.com/adririquelme/DSEpy.git) C:\CCPlugins\DSEPy
 ```
 
-> 💡 **Note:** While `C:\CCPlugins\DSEPy` is the recommended default path, you can extract DSEpy into any custom folder. If you choose a custom directory, refer to the `runpy` execution method in **Step 3**.
+> 💡 **Note:** While `C:\CCPlugins\DSEPy` is the recommended default path, you can extract DSEpy into any custom folder. If you choose a custom directory, refer to the execution options in **Step 3**.
 
 ---
 
@@ -87,16 +87,23 @@ Since CloudCompare is typically installed in `C:\Program Files\`, installing Pyt
      1. Ensure normal vectors exist on the point cloud.
      2. Convert normal vectors to scalar fields via **Edit > Scalar fields > Export normals to SF(s)** and select all three components (`Nx`, `Ny`, and `Nz`). DSEpy automatically detects these scalar fields and processes them as point normals.
 
-4. Open the **Python Console** from the main toolbar or menu (**Plugins > Python Console**).
-5. Execute the launcher script using one of the following methods depending on your setup:
+4. Open the **Python Console / Code Editor** from the main toolbar or menu (**Plugins > Python Console**).
+5. Launch DSEpy using one of the following methods depending on your workflow preference:
 
-   * **Standard Execution (Recommended default path `C:\CCPlugins\DSEPy`):**
+   * **Option A: Python Code Editor Window (GUI File Picker - Recommended for daily use)**
+     1. In the Python Code Editor panel, click the **Open File** icon (folder icon).
+     2. Browse to your DSEpy directory and select `main_gui.py` (e.g., `C:\CCPlugins\DSEPy\main_gui.py`).
+     3. Click the **Run / Play** button to launch DSEpy.
+     4. For future sessions, `main_gui.py` will remain saved under **Recent Files** inside the script editor for quick one-click launching.
+
+   * **Option B: One-Line Console Command (Standard default path `C:\CCPlugins\DSEPy`)**
+     Paste and run the following line directly in the Python Console:
      ```python
      exec(open("C:/CCPlugins/DSEPy/main_gui.py").read())
      ```
 
-   * **Custom Path Execution (Universal method via `runpy`):**
-     If DSEpy is installed in a custom folder, use `runpy` so the application can resolve its internal plugin directories dynamically:
+   * **Option C: Custom Path Console Command (Universal execution via `runpy`)**
+     If DSEpy is installed in a custom directory, run the following line in the Python Console:
      ```python
      import runpy; runpy.run_path(r"C:\path\to\your\DSEpy\main_gui.py", run_name="__main__")
      ```
