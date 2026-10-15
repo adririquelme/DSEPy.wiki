@@ -45,7 +45,7 @@ Choose one of the following methods to obtain DSEpy and place it in the recommen
   if exist C:\CCPlugins\DSEPy rmdir /s /q C:\CCPlugins\DSEPy
   if not exist C:\CCPlugins mkdir C:\CCPlugins
   cd C:\CCPlugins
-  git clone [https://github.com/adririquelme/DSEpy.git](https://github.com/adririquelme/DSEpy.git) DSEPy
+  git clone https://github.com/adririquelme/DSEpy.git DSEPy
   ```
 
 > 💡 **Note:** While `C:\CCPlugins\DSEPy` is the recommended default path, you can place DSEpy in any custom folder. If you use a custom directory, refer to the custom execution methods in **Step 3**.
