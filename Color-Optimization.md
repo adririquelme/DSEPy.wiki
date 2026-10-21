@@ -1,6 +1,6 @@
 # Normal Vector Colour Optimisation
 
-The **Normal Vector Colour Optimisation** tool in DSE allows users to resolve visual colour discontinuities on subvertical planar structures (dip angle $\beta \approx 90^\circ$). By applying a temporary 3D rigid rotation matrix $\mathbf{R} \in \mathrm{SO}(3)$ to the normal vectors prior to mapping them into a cylindrical colour space, this module eliminates boundary artefacts in stereographic projections and 3D point cloud visualisations without altering the geographic reference of the original structural data.
+The **Normal Vector Colour Optimisation** tool in DSE allows users to resolve visual colour discontinuities on subvertical planar structures (dip angle $\beta \approx 90^\circ$). By applying a temporary 3D rigid rotation matrix $\mathbf{R}$ to the normal vectors prior to mapping them into a cylindrical colour space, this module eliminates boundary artefacts in stereographic projections and 3D point cloud visualisations without altering the geographic reference of the original structural data.
 
 ---
 
@@ -51,7 +51,7 @@ The optimisation dialog is structured into parameter setup controls, a real-time
 ## 3. Detailed Description of Available Colour Spaces
 
 DSE projects normal vectors onto a lower-hemisphere stereographic projection overlaid with a polar grid (**Riquelme stereonet overlay / falsilla**):
-- **Dip Direction / Azimuth ($\alpha \in [0^\circ, 360^\circ)$):** Oriented clockwise from North, corresponding to the polar hue angle $h = \operatorname{atan2}(y, x)$.
+- **Dip Direction / Azimuth ($\alpha \in [0^\circ, 360^\circ)$):** Oriented clockwise from North, corresponding to the polar hue angle $h = \text{atan2}(y, x)$.
 - **Dip Angle ($\beta \in [0^\circ, 90^\circ]$):** Derived from the radial distance $r = \sqrt{x^2 + y^2} \in [0, 1]$, where $r = \beta / 90^\circ$.
 
 <div align="center">
@@ -62,7 +62,7 @@ DSE projects normal vectors onto a lower-hemisphere stereographic projection ove
 ### (a) HSV (Hue, Saturation, Value)
 - **Overview:** Standard cylindrical coordinate model derived from the sRGB colour space.
 - **Mathematical Formulation:**
-  * **Hue ($H$):** $H = \frac{h}{2\pi} \in [0, 1]$ (where $h = \operatorname{atan2}(y, x) \in [0, 2\pi)$)
+  * **Hue ($H$):** $H = \frac{h}{2\pi} \in [0, 1]$ (where $h = \text{atan2}(y, x) \in [0, 2\pi)$)
   * **Saturation ($S$):** $S = r \in [0, 1]$
   * **Value ($V$):** $V = \frac{V_{\text{GUI}}}{100} \in [0, 1]$
 - **Characteristics:** Computationally trivial and fast, but **perceptually highly non-uniform**. Human vision perceives pure yellows and greens as significantly brighter than pure blues, introducing artificial brightness highlights across orientation data.
@@ -80,14 +80,14 @@ DSE projects normal vectors onto a lower-hemisphere stereographic projection ove
 - **Mathematical Formulation:**
   * **Lightness ($L^*$):** $L^* = L_{\text{GUI}} \in [0, 100]$
   * **Chroma ($C^*$):** $C^* = 85 \cdot r$
-  * **Hue Angle ($h$):** $h = \operatorname{atan2}(y, x) \in [0^\circ, 360^\circ)$
+  * **Hue Angle ($h$):** $h = \text{atan2}(y, x) \in [0^\circ, 360^\circ)$
 - **Characteristics:** Maximum chroma is scaled to $85$ to avoid aggressive gamut clipping on saturated primaries, providing a predictable linear progression from the center to the disk edge.
 
 ### (d) CIELCHMod (Modified CIELCH)
 - **Overview:** Custom colour space designed specifically for structural geology in DSE to maximize visual contrast on steep-to-subvertical joint sets ($\beta > 70^\circ$).
 - **Mathematical Formulation:**
   * **Chroma ($C^*$):** $C^* = 100 \cdot r$
-  * **Hue Angle ($h$):** $h = \operatorname{atan2}(y, x) \in [0^\circ, 360^\circ)$
+  * **Hue Angle ($h$):** $h = \text{atan2}(y, x) \in [0^\circ, 360^\circ)$
   * **Variable Lightness ($L^*$):**
     $$L^*(r) = 50 + r \cdot (L_{\text{GUI}} - 50)$$
 - **Operational Effect:** Lightness scales dynamically from a neutral grey ($L^* = 50$) at the center pole ($r = 0$) to the target lightness level $L_{\text{GUI}}$ at the outer circle boundary ($r = 1$). This provides high contrast for steep subvertical planes while maintaining uniform chroma scaling.
@@ -97,7 +97,7 @@ DSE projects normal vectors onto a lower-hemisphere stereographic projection ove
 - **Mathematical Formulation:**
   * **Lightness ($L$):** $L = \frac{L_{\text{GUI}}}{100} \in [0, 1]$
   * **Chroma ($C$):** $C = 0.38 \cdot r$
-  * **Hue Angle ($h$):** $h = \operatorname{atan2}(y, x) \in [0^\circ, 360^\circ)$
+  * **Hue Angle ($h$):** $h = \text{atan2}(y, x) \in [0^\circ, 360^\circ)$
 - **Characteristics:** State-of-the-art perceptual uniformity. Unlike CIELAB, OKLCH completely eliminates hue-shift artifacts (such as blue shifting towards purple as chroma increases), making it the gold standard for high-precision scientific figures.
 
 ### (f) HSLuv
