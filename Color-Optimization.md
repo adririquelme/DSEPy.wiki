@@ -68,8 +68,8 @@ DSE projects normal vectors onto a lower-hemisphere stereographic projection ove
   * **Value ($V$):** $V = \text{GUI Lightness} / 100.0$
 - **Characteristics:** Computationally trivial and fast, but **perceptually highly non-uniform**. Human vision naturally perceives pure yellows and greens as significantly brighter than pure blues, introducing artificial brightness highlights across orientation data.
 
-### (b) CIELAB (CIE $L^*a^*b^*$)
-- **Overview:** Perceptually uniform $L^*a^*b^*$ colour space established by the CIE in 1976.
+### (b) CIELAB (CIE L*a*b*)
+- **Overview:** Perceptually uniform $L^* a^* b^*$ colour space established by the CIE in 1976.
 - **Mathematical Formulation:**
   * **Lightness ($L^*$):** $L^* = \text{GUI Lightness}$
   * **Chroma ($C^*$):** $C^* = 100.0 \cdot r$
