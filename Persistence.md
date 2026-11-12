@@ -8,7 +8,9 @@ To determine whether multiple scattered or intermittent clusters belong to the s
 
 * **Coplanarity Condition**: Two clusters sharing a similar orientation (defined by their unit normal vectors) are considered coplanar if they satisfy:
 
-$$k \cdot (\sigma_1 + \sigma_2) \ge |D_1 - D_2|$$
+$$
+k \cdot (\sigma_1 + \sigma_2) \ge |D_1 - D_2|
+$$
 
 Where:
 * $D_1$ and $D_2$ represent the orthogonal distances of each plane to the origin.
@@ -35,20 +37,36 @@ Once coplanar clusters within a set are merged, a rigid spatial transformation i
 
 From the Convex Hull polygon generated for the coplanar clusters (Figure 1), four main quantitative parameters are extracted [1]:
 
-* **Persistence in Dip Direction ($P_{\text{dip}}$)**:
-$$P_{\text{dip}} = x'_{\max} - x'_{\min}$$
+**Persistence in Dip Direction ($P_{\text{dip}}$):**
+
+$$
+P_{\text{dip}} = x'_{\max} - x'_{\min}
+$$
+
 Measures the maximum extent along the dip direction [1].
 
-* **Persistence in Strike Direction ($P_{\text{strike}}$)**:
-$$P_{\text{strike}} = y'_{\max} - y'_{\min}$$
+**Persistence in Strike Direction ($P_{\text{strike}}$):**
+
+$$
+P_{\text{strike}} = y'_{\max} - y'_{\min}
+$$
+
 Measures the maximum extent along the strike direction [1].
 
-* **Maximum Chord ($P_{\text{max}}$)**:
-$$P_{\text{max}} = \max \text{length}(C_h)$$
+**Maximum Chord ($P_{\text{max}}$):**
+
+$$
+P_{\text{max}} = \max \operatorname{length}(C_h)
+$$
+
 The maximum linear distance between any two vertex points on the boundary of the Convex Hull [1].
 
-* **Persistence Area ($Area_{C_h}$)**:
-$$\text{Area} = \text{Area}(C_h)$$
+**Persistence Area ($\text{Area}_{C_h}$):**
+
+$$
+\text{Area}_{C_h} = \operatorname{Area}(C_h)
+$$
+
 Total surface area enclosed by the coplanar Convex Hull.
 
 ## 4. Graphical User Interface (GUI) and Output Analysis
