@@ -56,7 +56,7 @@ Measures the maximum extent along the strike direction [1].
 **Maximum Chord ($P_{\text{max}}$):**
 
 $$
-P_{\text{max}} = \max \operatorname{length}(C_h)
+P_{\text{max}} = \max \text{length}(C_h)
 $$
 
 The maximum linear distance between any two vertex points on the boundary of the Convex Hull [1].
@@ -64,7 +64,7 @@ The maximum linear distance between any two vertex points on the boundary of the
 **Persistence Area ($\text{Area}_{C_h}$):**
 
 $$
-\text{Area}_{C_h} = \operatorname{Area}(C_h)
+\text{Area}_{C_h} = \text{Area}(C_h)
 $$
 
 Total surface area enclosed by the coplanar Convex Hull.
