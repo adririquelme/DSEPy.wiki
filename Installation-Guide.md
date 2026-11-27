@@ -66,12 +66,12 @@ Since CloudCompare is typically installed in `C:\Program Files\`, installing Pyt
 
    * **In PowerShell:**
      ```powershell
-     & "C:\Program Files\CloudCompare\plugins\Python\python.exe" -m pip install -r requirements.txt --no-warn-script-location --break-system-packages
+     & "C:\Program Files\CloudCompare\plugins\Python\python.exe" -m pip install -r requirements.txt 
      ```
 
    * **In Command Prompt (CMD):**
      ```cmd
-     "C:\Program Files\CloudCompare\plugins\Python\python.exe" -m pip install -r requirements.txt --no-warn-script-location --break-system-packages
+     "C:\Program Files\CloudCompare\plugins\Python\python.exe" -m pip install -r requirements.txt
      ```
 
 > 💡 **Troubleshooting & Installation Notes:**
